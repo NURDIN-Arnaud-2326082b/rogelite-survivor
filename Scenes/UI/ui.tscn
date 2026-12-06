@@ -132,23 +132,65 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 2.0
-offset_bottom = 2.0
+offset_left = 8.0
+offset_top = 8.0
+offset_right = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/separation = 6
 metadata/_edit_lock_ = true
 
 [node name="Label" type="Label" parent="UI/Inventory/Panel/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 4
-text = "Inventory"
+theme_override_colors/font_color = Color(1, 0.87, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.29, 0.09, 0.13, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "Inventaire"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Separator" type="ColorRect" parent="UI/Inventory/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.89, 0.62, 0.25, 0.6)
 
 [node name="ItemList" type="ItemList" parent="UI/Inventory/Panel/VBoxContainer"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_font_sizes/font_size = 12
+fixed_icon_size = Vector2i(16, 16)
 script = ExtResource("7_duuxe")
+
+[node name="EmptyLabel" type="Label" parent="UI/Inventory/Panel/VBoxContainer/ItemList"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.6, 0.55, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "Aucun objet"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Description" type="Label" parent="UI/Inventory/Panel/VBoxContainer"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.93, 0.86, 0.75, 1)
+theme_override_font_sizes/font_size = 10
+autowrap_mode = 3
+
+[node name="Hint" type="Label" parent="UI/Inventory/Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.55, 0.5, 1)
+theme_override_font_sizes/font_size = 10
+text = "Haut/Bas : choisir   Entrée : utiliser"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [connection signal="item_added" from="UI/Inventory/InventoryDataManager" to="UI/Inventory/Panel/VBoxContainer/ItemList" method="_on_inventory_data_manager_item_added"]
 [connection signal="item_removed" from="UI/Inventory/InventoryDataManager" to="UI/Inventory/Panel/VBoxContainer/ItemList" method="_on_inventory_data_manager_item_removed"]

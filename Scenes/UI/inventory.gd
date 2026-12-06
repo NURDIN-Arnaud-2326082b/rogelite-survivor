@@ -11,6 +11,8 @@ var inventory_hidden := true:
 
 @onready var panel = $Panel
 @onready var item_list = $Panel/VBoxContainer/ItemList
+@onready var description_label : Label = $Panel/VBoxContainer/Description
+@onready var empty_label : Label = $Panel/VBoxContainer/ItemList/EmptyLabel
 @onready var hidden_position = position
 @onready var visible_position = hidden_position - panel.size * Vector2.RIGHT
 
@@ -45,6 +47,17 @@ func _input(_event: InputEvent) -> void:
 		elif _event.is_action_pressed("ui_accept"):
 			_use_selected_item()
 			get_viewport().set_input_as_handled()
+
+# Description de l'objet sélectionné / message "Aucun objet"
+func _process(_delta: float) -> void:
+	if inventory_hidden:
+		return
+	var count : int = item_list.get_item_count()
+	empty_label.visible = count == 0
+	if count > 0 and item_list.get_selected_items().is_empty():
+		item_list.select(0)
+	var item_data : ItemData = item_list.get_selected_item_data()
+	description_label.text = item_data.item_description if item_data else ""
 
 func _use_selected_item() -> void:
 	var item_data : ItemData = item_list.get_selected_item_data()

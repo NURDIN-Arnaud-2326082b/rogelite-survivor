@@ -1,21 +1,55 @@
-[gd_resource type="Theme" format=3 uid="uid://gtqfelpx2igg"]
+[gd_resource type="Theme" load_steps=7 format=3 uid="uid://gtqfelpx2igg"]
 
-[ext_resource type="Texture2D" uid="uid://bl8ja4rvne0q3" path="res://icon.svg" id="1_ota51"]
 [ext_resource type="FontFile" uid="uid://bjnnp7wjck2cn" path="res://Scenes/Sprites/BabaMediumPixels.ttf" id="2_wfqup"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_it85y"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_w6813"]
 
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_w05lo"]
-texture = ExtResource("1_ota51")
-texture_margin_left = 16.0
-texture_margin_top = 16.0
-texture_margin_right = 16.0
-texture_margin_bottom = 16.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.16, 0.1, 0.15, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.89, 0.62, 0.25, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_item_selected"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+bg_color = Color(0.89, 0.62, 0.25, 0.25)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.89, 0.62, 0.25, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_item_hovered"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+bg_color = Color(1, 1, 1, 0.06)
+anti_aliasing = false
 
 [resource]
 default_font = ExtResource("2_wfqup")
+ItemList/colors/font_color = Color(0.93, 0.86, 0.75, 1)
+ItemList/colors/font_hovered_color = Color(1, 0.95, 0.85, 1)
+ItemList/colors/font_selected_color = Color(1, 0.87, 0.55, 1)
+ItemList/constants/h_separation = 6
+ItemList/constants/v_separation = 4
 ItemList/styles/focus = SubResource("StyleBoxEmpty_it85y")
+ItemList/styles/hovered = SubResource("StyleBoxFlat_item_hovered")
 ItemList/styles/panel = SubResource("StyleBoxEmpty_w6813")
-Panel/styles/panel = SubResource("StyleBoxTexture_w05lo")
+ItemList/styles/selected = SubResource("StyleBoxFlat_item_selected")
+ItemList/styles/selected_focus = SubResource("StyleBoxFlat_item_selected")
+Panel/styles/panel = SubResource("StyleBoxFlat_panel")
