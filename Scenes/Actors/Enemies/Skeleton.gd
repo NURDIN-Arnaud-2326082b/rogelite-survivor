@@ -50,8 +50,13 @@ func _ready() -> void:
 	call_deferred("_start_wander")
 
 func _physics_process(delta: float) -> void:
+	# Mort : plus d'IA ni d'animation, sinon l'animation "dead" est écrasée
+	# par move/idle et le squelette "revit" jusqu'à sa prochaine attaque
+	if current_state == STATE.DEAD:
+		return
 	if get_hp() <= 0:
 		die()
+		return
 	
 	# Gerer les timers
 	if parry_window_timer > 0:
@@ -201,7 +206,7 @@ func _on_frame_changed() -> void:
 			_attack_effect()
 
 func _hurt() -> void:
-	if current_state == STATE.BLOCK:
+	if current_state == STATE.BLOCK or current_state == STATE.DEAD:
 		return
 	if current_state != STATE.HURT:
 		current_state = STATE.HURT

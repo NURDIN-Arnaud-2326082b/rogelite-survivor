@@ -55,6 +55,9 @@ func _find_dir_name(dir: Vector2) -> String:
 	return ""
 
 func _set_animation(dir_name: String) -> void:
+	# Un acteur mort ne joue plus que son animation de mort
+	if current_state == STATE.DEAD and not dir_name.begins_with("dead"):
+		return
 	animated_sprite.play(dir_name)
 
 func _update_attack_hitbox_position() -> void:
@@ -112,6 +115,8 @@ func _attack_effect() -> void:
 			body.interact()
 
 func _on_sprite_2d_animation_finished() -> void:
+	if current_state == STATE.DEAD:
+		return
 	if "attack".is_subsequence_of(animated_sprite.get_animation()):
 		current_state = STATE.IDLE
 		has_attacked = false
@@ -243,9 +248,25 @@ func die() -> void:
 	current_state = STATE.DEAD
 	EVENTS.emit_signal("actor_died", self)
 	
+	# Le cadavre ne bouge plus, ne bloque plus et ne peut plus être frappé
+	velocity = Vector2.ZERO
+	moving_direction = Vector2.ZERO
+	set_deferred("collision_layer", 0)
+	set_deferred("collision_mask", 0)
+	if hitbox:
+		hitbox.set_deferred("monitoring", false)
+	if opacity_tween:
+		opacity_tween.kill()
+	if animated_sprite.material and animated_sprite.material.get_shader_parameter("opacity") != null:
+		animated_sprite.material.set_shader_parameter("opacity", 0.0)
+	
 	var dir_name = _find_dir_name(facing_direction)
-	if dir_name != "" and animated_sprite.sprite_frames.has_animation("dead" + dir_name):
-		_set_animation("dead" + dir_name)
-		await animated_sprite.animation_finished
+	var dead_anim = "dead" + dir_name
+	if dir_name != "" and animated_sprite.sprite_frames.has_animation(dead_anim):
+		_set_animation(dead_anim)
+		# Sécurité : si l'animation est quand même remplacée, on n'attend pas indéfiniment
+		var timeout = get_tree().create_timer(3.0)
+		while animated_sprite.animation == dead_anim and animated_sprite.is_playing() and timeout.time_left > 0:
+			await get_tree().process_frame
 	
 	queue_free()

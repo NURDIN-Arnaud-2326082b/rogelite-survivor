@@ -32,8 +32,11 @@ func set_mana(amount: int) -> void:
 	EVENTS.emit_signal("character_mp_changed", current_mana)
 
 func _physics_process(_delta: float) -> void:
+	if current_state == STATE.DEAD:
+		return
 	if get_hp() <= 0:
 		die()
+		return
 	
 	# Gérer les timers
 	if parry_window_timer > 0:
@@ -95,6 +98,8 @@ func _move() -> void:
 	move_and_slide()
 
 func _hurt() -> void:
+	if current_state == STATE.DEAD:
+		return
 	if current_state != STATE.HURT:
 		current_state = STATE.HURT
 		flash_opacity(0.3, 0.1, 3)
