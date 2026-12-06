@@ -53,14 +53,17 @@ texture = ExtResource("3_1c2ca")
 
 [node name="CoinCounter" type="Label" parent="UI/HUD"]
 layout_mode = 0
-offset_left = 68.0
+offset_left = 67.0
 offset_top = 30.0
-offset_right = 84.0
-offset_bottom = 71.0
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+offset_right = 107.0
+offset_bottom = 48.0
+theme_override_colors/font_color = Color(1, 0.87, 0.55, 1)
+theme_override_colors/font_outline_color = Color(0.29, 0.09, 0.13, 1)
+theme_override_constants/outline_size = 4
 theme_override_fonts/font = ExtResource("4_duuxe")
-text = "0
-"
+theme_override_font_sizes/font_size = 16
+text = "0"
+vertical_alignment = 1
 
 [node name="HP_Bar" type="ProgressBar" parent="UI/HUD"]
 z_index = -1
