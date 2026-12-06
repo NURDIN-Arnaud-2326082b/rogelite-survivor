@@ -61,6 +61,7 @@ func get_level_at(cell: Vector2) -> Node2D:
 func _ready() -> void:
 	control.position = tile_map.position
 	control.scale = tile_map.scale
+	add_child(preload("res://Scenes/UI/death_screen.gd").new())  # Écran de mort (recommencer / quitter)
 	_generate_dungeon()
 
 func _generate_dungeon() -> void:
@@ -344,6 +345,12 @@ func _spawn_player() -> void:
 	first_level.add_child(player)
 
 	print("Player spawned in entry level ", entry_cell)
+
+	# Si l'écran est noir (on vient de "Recommencer"), on termine la transition :
+	# change_level affiche "Salle 1" puis refait apparaître l'image
+	if TRANSITION.is_transitioning:
+		get_tree().paused = true
+		EVENTS.emit_signal("change_level", first_level)
 
 func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 	if enemy_scenes.is_empty():

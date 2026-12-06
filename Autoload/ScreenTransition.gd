@@ -10,6 +10,8 @@ extends CanvasLayer
 @export var fade_in_duration := 0.4
 @export var title_duration := 0.8  # Temps d'affichage du nom de la salle
 
+const THEME := preload("res://Themes/MainTheme.tres")  # Même police que le reste du jeu
+
 var _rect : ColorRect
 var _label : Label
 var _tween : Tween
@@ -24,13 +26,17 @@ func _ready() -> void:
 	_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_rect.modulate.a = 0.0
+	_rect.theme = THEME  # Hérité par le Label
 	add_child(_rect)
 
 	_label = Label.new()
 	_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override("font_size", 24)
+	_label.add_theme_font_size_override("font_size", 32)
+	_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	_label.add_theme_constant_override("shadow_offset_x", 2)
+	_label.add_theme_constant_override("shadow_offset_y", 2)
 	_label.modulate.a = 0.0
 	_rect.add_child(_label)
 

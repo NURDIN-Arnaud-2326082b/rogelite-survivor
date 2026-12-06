@@ -269,4 +269,9 @@ func die() -> void:
 		while animated_sprite.animation == dead_anim and animated_sprite.is_playing() and timeout.time_left > 0:
 			await get_tree().process_frame
 	
+	_on_death_finished()
+
+# Fin de la mort : par défaut l'acteur disparaît. Le joueur le redéfinit
+# pour rester dans la scène (sa caméra est attachée à lui).
+func _on_death_finished() -> void:
 	queue_free()

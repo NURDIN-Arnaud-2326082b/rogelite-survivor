@@ -107,6 +107,18 @@ func _hurt() -> void:
 		if dir_name != "":
 			_set_animation("hurt" + dir_name)
 
+# Le joueur n'est pas supprimé à sa mort : sa Camera2D est attachée à lui,
+# la supprimer ramènerait la vue sur l'origine de la scène.
+func _on_death_finished() -> void:
+	# Pas d'animation "dead" pour le personnage : petit effet de chute
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(animated_sprite, "rotation_degrees", 90.0, 0.4).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_property(animated_sprite, "modulate", Color(1, 0.3, 0.3, 0.8), 0.4)
+	await tween.finished
+	await get_tree().create_timer(0.5).timeout
+	EVENTS.emit_signal("player_died")
+
 func _deal_damage(damage: int) -> void:
 	super._deal_damage(damage)
 	EVENTS.emit_signal("character_hp_changed", current_health)
