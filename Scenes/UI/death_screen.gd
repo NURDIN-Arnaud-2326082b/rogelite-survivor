@@ -2,14 +2,14 @@ extends CanvasLayer
 class_name DeathScreen
 
 # Écran de mort : s'affiche sur EVENTS.player_died, met le jeu en pause et propose
-# de recommencer (nouveau donjon, inventaire et pièces remis à zéro) ou de quitter.
+# de recommencer (nouveau donjon), de retourner au menu principal ou de quitter.
+# Les changements de scène (avec transition) sont gérés par l'autoload GAME.
 # Construit en code : il suffit de faire add_child(DeathScreen.new()).
 
 const THEME := preload("res://Themes/MainTheme.tres")
 
 var _root : Control
 var _restart_button : Button
-var _is_restarting := false
 
 func _ready() -> void:
 	layer = 90  # Au-dessus des UIs des levels, sous la transition d'écran
@@ -49,7 +49,8 @@ func _build() -> void:
 	spacer.custom_minimum_size = Vector2(0, 16)
 	box.add_child(spacer)
 
-	_restart_button = _add_button(box, "Recommencer", _on_restart_pressed)
+	_restart_button = _add_button(box, "Recommencer", GAME.start_new_game)
+	_add_button(box, "Menu principal", GAME.go_to_main_menu)
 	_add_button(box, "Quitter", _on_quit_pressed)
 
 func _add_button(parent: Node, text: String, callback: Callable) -> Button:
@@ -68,21 +69,6 @@ func _on_EVENTS_player_died() -> void:
 	tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	tween.tween_property(_root, "modulate:a", 1.0, 0.6)
 	_restart_button.grab_focus()  # Navigation clavier / manette
-
-func _on_restart_pressed() -> void:
-	if _is_restarting:
-		return
-	_is_restarting = true
-	# Fondu au noir. L'écran reste noir pendant le rechargement (TRANSITION est un
-	# autoload, il survit au changement de scène) ; le DungeonGenerator émet ensuite
-	# change_level pour la salle d'entrée, ce qui affiche "Salle 1" et termine le fondu.
-	await TRANSITION.fade_out()
-	# Nouvelle partie : on vide ce qui persiste entre les scènes (autoloads)
-	INVENTORY.clear()
-	GAME.reset_coins()
-	# La génération du donjon (attente des frames physiques...) a besoin que le jeu tourne
-	get_tree().paused = false
-	get_tree().reload_current_scene()
 
 func _on_quit_pressed() -> void:
 	get_tree().quit()
