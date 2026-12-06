@@ -122,6 +122,9 @@ func _request_teleport(target_level: Node2D) -> void:
 		return
 	_is_teleporting = true
 	print("Teleporting to level: ", target_level.level_order)
+	# Fondu au noir (jeu en pause), puis téléportation ; le retour à l'image
+	# est déclenché par EVENTS.change_level (voir Autoload/ScreenTransition.gd)
+	await TRANSITION.fade_out()
 	_teleport_player_to_level.call_deferred(target_level)
 
 func _teleport_player_to_level(target_level: Node2D) -> void:
@@ -135,6 +138,7 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 	
 	if player == null:
 		print("Warning: No player found in current level!")
+		TRANSITION.fade_in()  # Ne pas laisser l'écran noir / le jeu en pause
 		return
 	
 	# Retirer le joueur de ce level
