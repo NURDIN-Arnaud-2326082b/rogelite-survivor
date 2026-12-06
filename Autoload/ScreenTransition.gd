@@ -72,7 +72,7 @@ func _on_EVENTS_change_level(new_level: Node2D) -> void:
 func _get_level_title(level: Node2D) -> String:
 	if not "level_order" in level:
 		return ""
-	if "next_level" in level and level.next_level == null and level.level_order > 0:
+	if level.has_method("is_exit_level") and level.is_exit_level():
 		return "Sortie"
 	if "distance_from_entry" in level:
 		return "Salle %d" % (level.distance_from_entry + 1)

@@ -61,8 +61,17 @@ func get_level_at(cell: Vector2) -> Node2D:
 func _ready() -> void:
 	control.position = tile_map.position
 	control.scale = tile_map.scale
-	add_child(preload("res://Scenes/UI/death_screen.gd").new())  # Écran de mort (recommencer / quitter)
+	_add_end_screens()
 	_generate_dungeon()
+
+# Écrans de fin de partie (recommencer / menu principal)
+func _add_end_screens() -> void:
+	var end_screen_script := preload("res://Scenes/UI/end_screen.gd")
+	add_child(end_screen_script.new("VOUS ÊTES MORT", Color(0.85, 0.15, 0.15),
+			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true))
+	add_child(end_screen_script.new("VICTOIRE !", Color(0.95, 0.85, 0.35),
+			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false,
+			func(): return "Pièces récoltées : %d" % GAME.get_coins()))
 
 func _generate_dungeon() -> void:
 	print("Starting dungeon generation")

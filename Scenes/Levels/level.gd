@@ -107,7 +107,18 @@ func set_navigation(prev, next, order: int) -> void:
 
 var _is_teleporting := false
 
+# Le level de sortie est le seul sans level suivant
+func is_exit_level() -> bool:
+	return next_level == null and previous_level != null
+
 func go_to_next_level():
+	if is_exit_level():
+		# Porte de la dernière salle franchie : victoire
+		if not _is_teleporting:
+			_is_teleporting = true
+			print("Dungeon cleared!")
+			EVENTS.emit_signal("player_won")
+		return
 	_request_teleport(next_level)
 
 func go_to_previous_level():
