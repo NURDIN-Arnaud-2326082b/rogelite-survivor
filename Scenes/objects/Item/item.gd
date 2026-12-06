@@ -15,6 +15,9 @@ func _update_sprite():
 	if sprite != null and item_data != null and item_data.world_texture != null:
 		sprite.texture = item_data.world_texture
 
+# Appelé par CollectableBehavior quand le joueur ramasse l'objet.
+# L'ajout à l'inventaire est fait juste après par CollectableBehavior
+# via EVENTS.object_collected (écouté par InventoryDataManager).
 func _on_collected():
-	# TODO: Ajouter l'item à l'inventaire du joueur
+	hide()
 	queue_free()

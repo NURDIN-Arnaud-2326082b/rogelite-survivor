@@ -53,6 +53,9 @@ func _idle_behavior() -> void:
 		object._set_animation(idle_animation)
 
 func on_body_entered(body: Node2D) -> void:
+	# Seul le joueur ramasse les objets (pas les ennemis, les pots, les murs...)
+	if not body.is_in_group("Player"):
+		return
 	print("Body entered collectable: ", body.name)
 	if spawn_timer > 0:
 		print("Still in spawn delay, ignoring")

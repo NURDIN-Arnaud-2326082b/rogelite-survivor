@@ -21,6 +21,9 @@ func _ready() -> void:
 	hidden_changed.connect(_on_hidden_changed)
 
 func _input(_event: InputEvent) -> void:
+	# Chaque level a son UI : seule celle du level actif (visible) réagit
+	if not get_parent().visible:
+		return
 	if _event.is_action_pressed("ui_inventory"):
 		inventory_hidden = !inventory_hidden
 	
@@ -39,6 +42,26 @@ func _input(_event: InputEvent) -> void:
 				prev_index = item_list.get_item_count() - 1
 			item_list.select(prev_index)
 			item_list.ensure_current_is_visible()
+		elif _event.is_action_pressed("ui_accept"):
+			_use_selected_item()
+			get_viewport().set_input_as_handled()
+
+func _use_selected_item() -> void:
+	var item_data : ItemData = item_list.get_selected_item_data()
+	if item_data == null:
+		return
+	var player = _find_player()
+	if player == null or not player.has_method("use_item"):
+		return
+	# Le joueur applique l'effet ; si l'item ne sert à rien (vie déjà pleine...), il n'est pas consommé
+	if player.use_item(item_data):
+		EVENTS.emit_signal("item_used", item_data)
+
+func _find_player() -> Node:
+	for node in get_tree().get_nodes_in_group("Player"):
+		if node is Character:
+			return node
+	return null
 
 func _on_hidden_changed(_value: bool) -> void:
 	_animation(!inventory_hidden)

@@ -167,6 +167,8 @@ func flash_opacity(min_opacity: float = 0.3, flash_duration: float = 0.1, flash_
 			opacity_tween.tween_method(func(value): animated_sprite.material.set_shader_parameter("opacity", value), current_opacity, min_opacity, flash_duration)
 			opacity_tween.tween_method(func(value): animated_sprite.material.set_shader_parameter("opacity", value), min_opacity, 1.0, flash_duration)
 			current_opacity = 1.0
+		# Revenir à la couleur normale à la fin (sinon le sprite reste blanc si l'anim "hurt" est interrompue)
+		opacity_tween.tween_method(func(value): animated_sprite.material.set_shader_parameter("opacity", value), 1.0, 0.0, flash_duration)
 	else:
 		for i in flash_count:
 			opacity_tween.tween_property(animated_sprite, "modulate:a", min_opacity, flash_duration)

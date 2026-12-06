@@ -30,6 +30,7 @@ var attack_cooldown_timer: float = 0.0
 @onready var navigation_agent: NavigationAgent2D = $NavigationAgent2D
 
 func _ready() -> void:
+	super()  # Actor._ready() : duplique le material pour que chaque squelette ait le sien
 	add_to_group("Enemies")
 	
 	if navigation_agent:
@@ -52,7 +53,7 @@ func _physics_process(delta: float) -> void:
 	if get_hp() <= 0:
 		die()
 	
-	# Gérer les timers
+	# Gerer les timers
 	if parry_window_timer > 0:
 		parry_window_timer -= delta
 	if stun_timer > 0:

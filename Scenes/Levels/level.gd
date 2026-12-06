@@ -9,6 +9,89 @@ var total_levels : int
 
 var previous_level  # Level précédent dans le chemin
 var next_level      # Level suivant dans le chemin
+var neighbors : Dictionary = {}  # Vector2i(direction) -> level adjacent (rempli par le DungeonGenerator)
+
+var is_room_finished := false
+
+@export var spawn_margin := 64.0  # Distance minimale aux bords (murs) pour faire apparaître quelque chose
+@export var spawn_check_radius := 24.0  # Rayon de place libre exigé autour d'un ennemi qui apparaît
+@export_flags_2d_physics var spawn_collision_mask := 1  # Calques considérés comme obstacles (murs = calque 1)
+@export var door_clear_radius := 96.0  # Zone gardée libre devant la porte
+
+@onready var _nav_region : NavigationRegion2D = get_node_or_null("NavigationRegion2D")
+
+# Zone jouable du level, en coordonnées locales, déduite du NavigationRegion2D
+func get_play_area() -> Rect2:
+	if _nav_region and _nav_region.navigation_polygon:
+		var verts := _nav_region.navigation_polygon.vertices
+		if verts.size() > 0:
+			var rect := Rect2(verts[0], Vector2.ZERO)
+			for v in verts:
+				rect = rect.expand(v)
+			rect.position += _nav_region.position
+			return rect
+	return Rect2(0, 0, 1152, 640)
+
+func get_center_position() -> Vector2:
+	return get_play_area().get_center()
+
+func _is_on_navmesh(local_pos: Vector2) -> bool:
+	if _nav_region == null or _nav_region.navigation_polygon == null:
+		return true
+	var nav_poly := _nav_region.navigation_polygon
+	var p := local_pos - _nav_region.position
+	for i in range(nav_poly.get_polygon_count()):
+		var polygon := PackedVector2Array()
+		for idx in nav_poly.get_polygon(i):
+			polygon.append(nav_poly.vertices[idx])
+		if Geometry2D.is_point_in_polygon(p, polygon):
+			return true
+	return false
+
+# Position aléatoire à l'intérieur du level, loin des murs (et optionnellement loin d'un point)
+# occupied : positions déjà réservées dans cette frame (objets pas encore enregistrés
+# dans le moteur physique), à garder à au moins 2 * spawn_check_radius.
+func get_random_spawn_position(avoid_point := Vector2.INF, avoid_radius := 0.0, occupied : Array = []) -> Vector2:
+	var area := get_play_area().grow(-spawn_margin)
+	if area.size.x <= 0 or area.size.y <= 0:
+		return get_center_position()
+	var door := get_node_or_null("Door") as Node2D
+	for attempt in range(50):
+		var pos := Vector2(randf_range(area.position.x, area.end.x), randf_range(area.position.y, area.end.y))
+		if avoid_point != Vector2.INF and pos.distance_to(avoid_point) < avoid_radius:
+			continue
+		# Ne pas bloquer le passage de la porte
+		if door and pos.distance_to(door.position) < door_clear_radius:
+			continue
+		if occupied.any(func(p): return pos.distance_to(p) < spawn_check_radius * 2.0):
+			continue
+		if _is_on_navmesh(pos) and is_position_free(pos):
+			return pos
+	return Vector2.INF  # Aucune place libre trouvée
+
+# Vérifie avec le moteur physique qu'aucun corps (murs du TileMap, porte, autres ennemis...)
+# n'occupe un cercle de rayon spawn_check_radius autour de la position (coordonnées locales).
+# Les collisions du TileMap n'existent qu'après une frame physique : appeler après
+# `await get_tree().physics_frame`.
+func is_position_free(local_pos: Vector2, radius := spawn_check_radius) -> bool:
+	var space := get_world_2d().direct_space_state
+	var shape := CircleShape2D.new()
+	shape.radius = radius
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = shape
+	params.transform = Transform2D(0.0, to_global(local_pos))
+	params.collision_mask = spawn_collision_mask
+	params.collide_with_bodies = true
+	params.collide_with_areas = false
+	return space.intersect_shape(params, 1).is_empty()
+
+# Chaque level contient sa propre UI : seule celle du level où se trouve le joueur
+# est affichée et réagit aux touches (inventaire...). Les autres restent synchronisées
+# via les signaux EVENTS mais sont cachées.
+func set_active(active: bool) -> void:
+	var ui_root := get_node_or_null("UI/UI") as CanvasItem
+	if ui_root:
+		ui_root.visible = active
 
 func set_cell_data(cell: Vector2, distance: int, order: int, total: int) -> void:
 	cell_position = cell
@@ -51,9 +134,11 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 	
 	# Ajouter le joueur au level suivant
 	target_level.add_child(player)
+	set_active(false)
+	target_level.set_active(true)
 	
 	# Positionner le joueur au centre du nouveau level
-	player.position = Vector2(960, 540)
+	player.position = target_level.get_center_position()
 	
 	print("Player teleported to level ", target_level.level_order)
 
@@ -79,20 +164,26 @@ func _on_actor_died(actor: Actor) -> void:
 		return
 	
 	print("Enemy died in level ", level_order)
-	
-	# Attendre la prochaine frame pour que l'acteur soit bien traité
-	await get_tree().process_frame
-	
-	# Compter les ennemis encore vivants dans CE level uniquement
+	check_room_finished()
+
+# Ouvre la room (signal room_finished) s'il ne reste plus aucun ennemi vivant.
+# Appelée à chaque mort d'ennemi, et par le DungeonGenerator après le spawn
+# (au cas où une salle n'aurait aucun ennemi).
+func check_room_finished() -> void:
+	# Compter les ennemis encore vivants dans CE level uniquement.
+	# Un ennemi qui vient de mourir est en STATE.DEAD mais reste dans l'arbre
+	# le temps de son animation de mort : il ne doit pas être compté.
 	var enemies_count = 0
 	for child in get_children():
-		if child is Skeleton and is_instance_valid(child) and not child.is_queued_for_deletion():
+		if child is Skeleton and is_instance_valid(child) and not child.is_queued_for_deletion() \
+				and child.current_state != Actor.STATE.DEAD:
 			enemies_count += 1
-	
+
 	print("Enemies remaining in level ", level_order, ": ", enemies_count)
-	
+
 	# Si plus aucun ennemi vivant dans ce level, la room est terminée
-	if enemies_count == 0:
+	if enemies_count == 0 and not is_room_finished:
+		is_room_finished = true
 		print("Room ", level_order, " finished! All enemies defeated.")
 		room_finished.emit()  # Signal local du level
 		EVENTS.emit_signal("room_finished")  # Signal global pour autres systèmes si besoin

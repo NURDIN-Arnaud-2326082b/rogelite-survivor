@@ -3,6 +3,34 @@ class_name Character
 
 const SPEED = 300.0
 
+@export var max_mana: int = 100
+@onready var current_mana: int = max_mana
+
+# Applique l'effet d'un item. Retourne false s'il n'a eu aucun effet (il n'est alors pas consommé).
+# Dans ItemData, damage_amount négatif = soin / gain (ex : potion de vie -10 => +10 PV).
+func use_item(item_data: ItemData) -> bool:
+	if current_state == STATE.DEAD:
+		return false
+	var amount := -item_data.damage_amount
+	match item_data.damage_type:
+		ItemData.DAMAGE_TYPE.HP:
+			var old_hp := get_hp()
+			set_hp(old_hp + amount)
+			if get_hp() == old_hp:
+				return false
+			EVENTS.emit_signal("character_hp_changed", current_health)
+		ItemData.DAMAGE_TYPE.MP:
+			var old_mp := current_mana
+			set_mana(old_mp + amount)
+			if current_mana == old_mp:
+				return false
+	print("Used ", item_data.item_name, " -> HP: ", current_health, ", MP: ", current_mana)
+	return true
+
+func set_mana(amount: int) -> void:
+	current_mana = clampi(amount, 0, max_mana)
+	EVENTS.emit_signal("character_mp_changed", current_mana)
+
 func _physics_process(_delta: float) -> void:
 	if get_hp() <= 0:
 		die()
