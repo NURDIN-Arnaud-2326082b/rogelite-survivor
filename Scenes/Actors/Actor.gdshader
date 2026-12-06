@@ -9,11 +9,14 @@ void vertex() {
 
 void fragment() {
 	// Called for every pixel the material is visible on.
-	vec4 current_color = texture(TEXTURE,UV);
+	// COLOR contient modulate / self_modulate du nœud : on le multiplie pour garder
+	// les teintes (gobelin vert, rougeur du joueur à sa mort...)
+	vec4 current_color = texture(TEXTURE,UV) * COLOR;
 	if (current_color.a == 0.0){
 		discard;
 	}
-	COLOR = mix(current_color, flash_color, opacity);
+	// Le flash ne change que la couleur, pas la transparence
+	COLOR = vec4(mix(current_color.rgb, flash_color.rgb, opacity), current_color.a);
 }
 
 //void light() {

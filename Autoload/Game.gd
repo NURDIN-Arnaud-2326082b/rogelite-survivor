@@ -2,7 +2,7 @@ extends Node
 
 # Autoload GAME : état de la partie en cours + progression entre les parties.
 #
-# Économie (voir aussi DungeonGenerator, chest.gd, jar.gd, Skeleton.gd) :
+# Économie (voir aussi DungeonGenerator, chest.gd, jar.gd, Enemy.gd) :
 #  - pendant une partie, les pièces ramassées vont dans nb_coins (affiché dans le HUD)
 #  - à la fin de la partie (mort ou victoire), elles sont versées dans la banque
 #    (bank_coins), sauvegardée sur disque. La grosse récompense d'une victoire est
@@ -39,6 +39,7 @@ const UPGRADES := {
 	},
 }
 
+var dungeon_level: int = 1      # Niveau du donjon : +1 à chaque victoire (sauvegardé)
 var nb_coins: int = 0           # Pièces de la partie en cours
 var bank_coins: int = 0         # Pièces conservées entre les parties
 var upgrade_levels := {}        # id -> niveau acheté
@@ -53,6 +54,7 @@ func _ready() -> void:
 	EVENTS.connect("coin_collected", Callable(self, "_on_EVENTS_coin_collected"))
 	EVENTS.player_died.connect(_bank_run)
 	EVENTS.player_won.connect(_bank_run)
+	EVENTS.player_won.connect(_on_victory)
 	load_game()
 
 # --- Changement de scène ---------------------------------------------------------
@@ -118,6 +120,52 @@ func _bank_run() -> void:
 func get_run_summary() -> String:
 	return "Pièces gagnées : %d\nTotal en banque : %d" % [last_run_coins, bank_coins]
 
+func get_victory_summary() -> String:
+	return get_run_summary() + "\nProchain donjon : niveau %d" % dungeon_level
+
+func _on_victory() -> void:
+	dungeon_level += 1
+	save_game()
+
+# --- Difficulté progressive ------------------------------------------------------
+# t = niveau du donjon (1, 2, 3...), d = profondeur de la salle (distance à l'entrée).
+# Les améliorations du joueur (jusqu'à 20 PV, 4 dégâts, +32% vitesse) sont compensées
+# par le niveau du donjon ; les récompenses augmentent aussi pour garder la boutique utile.
+
+const MAX_SCALING_LEVEL := 10  # Au-delà, la difficulté n'augmente plus
+
+func _tier() -> int:
+	return clampi(dungeon_level, 1, MAX_SCALING_LEVEL) - 1  # 0 au premier niveau
+
+# Taille du donjon : chemin entrée -> sortie plus long, grille et walkers plus grands
+# (le walker doit être nettement plus long que le chemin voulu : l'entrée est
+#  tirée au hasard sur le tracé, la sortie est la case la plus éloignée)
+func get_min_path_length() -> int:
+	return 6 + int(_tier() * 2 / 3.0)   # 6 -> 12 salles à traverser
+
+func get_grid_size() -> int:
+	return 10 + _tier()                 # 10x10 -> 19x19
+
+func get_walker_steps() -> int:
+	return 9 + 2 * _tier()              # 9 -> 27 pas
+
+# Ennemis
+func get_enemy_max_health(base_hp: int, depth: int) -> int:
+	return int(base_hp * (1.0 + 0.25 * _tier())) + int(depth / 5.0)
+
+func get_enemy_damage(base_damage: int, _depth: int) -> int:
+	return base_damage + int(_tier() / 3.0)  # +1 aux niveaux 4, 7, 10
+
+func get_enemy_speed_multiplier(depth: int) -> float:
+	return minf(1.0 + 0.05 * _tier() + 0.02 * depth, 1.6)
+
+func get_enemy_count_bonus() -> int:
+	return int(_tier() / 2.0)
+
+# Récompenses
+func get_reward_multiplier() -> float:
+	return 1.0 + 0.25 * _tier()
+
 # --- Banque et améliorations -----------------------------------------------------
 
 func add_bank_coins(amount: int) -> void:
@@ -170,6 +218,7 @@ func save_game() -> void:
 	var config := ConfigFile.new()
 	config.set_value("progression", "bank_coins", bank_coins)
 	config.set_value("progression", "upgrades", upgrade_levels)
+	config.set_value("progression", "dungeon_level", dungeon_level)
 	var err := config.save(SAVE_PATH)
 	if err != OK:
 		push_error("Impossible de sauvegarder la progression (%s)" % error_string(err))
@@ -180,10 +229,12 @@ func load_game() -> void:
 		return  # Première partie : pas encore de sauvegarde
 	bank_coins = config.get_value("progression", "bank_coins", 0)
 	upgrade_levels = config.get_value("progression", "upgrades", {})
+	dungeon_level = config.get_value("progression", "dungeon_level", 1)
 
 # Remet toute la progression à zéro (utile pour tester l'équilibrage)
 func reset_progression() -> void:
 	bank_coins = 0
 	upgrade_levels = {}
+	dungeon_level = 1
 	save_game()
 	bank_changed.emit(bank_coins)

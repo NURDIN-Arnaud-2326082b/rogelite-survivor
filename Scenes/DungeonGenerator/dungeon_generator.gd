@@ -64,8 +64,15 @@ func get_level_at(cell: Vector2) -> Node2D:
 func _ready() -> void:
 	control.position = tile_map.position
 	control.scale = tile_map.scale
+	_apply_dungeon_level()
 	_add_end_screens()
 	_generate_dungeon()
+
+# Taille du donjon selon le niveau atteint (autoload GAME)
+func _apply_dungeon_level() -> void:
+	grid_size = Vector2.ONE * GAME.get_grid_size()
+	min_path_length = GAME.get_min_path_length()
+	print("Dungeon level ", GAME.dungeon_level, ": grid ", grid_size, ", min path ", min_path_length)
 
 # Écrans de fin de partie (recommencer / menu principal)
 func _add_end_screens() -> void:
@@ -75,7 +82,7 @@ func _add_end_screens() -> void:
 	add_child(end_screen_script.new("VOUS ÊTES MORT", Color(0.85, 0.15, 0.15),
 			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true, GAME.get_run_summary))
 	add_child(end_screen_script.new("VICTOIRE !", Color(0.95, 0.85, 0.35),
-			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false, GAME.get_run_summary))
+			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false, GAME.get_victory_summary))
 
 func _generate_dungeon() -> void:
 	print("Starting dungeon generation")
@@ -108,7 +115,7 @@ func _generate_dungeon() -> void:
 func _generate_layout() -> void:
 	_init_grid()
 	var start_cell := _get_rdm_cell()
-	_place_walker(start_cell)
+	_place_walker(start_cell, GAME.get_walker_steps())
 	while not walker_array.is_empty():
 		# On itère sur une copie : les walkers peuvent être ajoutés/retirés pendant step()
 		for walker in walker_array.duplicate():
@@ -377,7 +384,8 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 	# Plus loin de l'entrée = plus d'ennemis
 	var base_count = randi_range(min_enemies_per_level, max_enemies_per_level)
 	var distance_bonus = int(distance / 3.0)  # +1 ennemi tous les 3 tiles de distance
-	var enemy_count = min(base_count + distance_bonus, max_enemies_per_level * 2)
+	var enemy_count = min(base_count + distance_bonus + GAME.get_enemy_count_bonus(),
+			max_enemies_per_level * 2)
 
 	# Position aléatoire dans la zone jouable du level, loin des murs
 	# et loin du centre (où le joueur arrive)
@@ -391,6 +399,7 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 			continue
 		occupied.append(pos)
 		var enemy = enemy_scenes[randi() % enemy_scenes.size()].instantiate()
+		_scale_enemy(enemy, distance)
 		enemy.position = pos
 		level_instance.add_child(enemy)
 		spawned += 1
@@ -404,6 +413,7 @@ func _spawn_reward_chest(exit_level: Node2D) -> void:
 		return
 	var distance := get_distance_to_entry(exit_cell)
 	var coins := reward_chest_base_coins + reward_chest_coins_per_room * distance + randi_range(0, 5)
+	coins = int(coins * GAME.get_reward_multiplier())
 
 	# Au centre de la salle si la place est libre et que le joueur n'y est pas, sinon ailleurs
 	var player_pos := Vector2.INF
@@ -459,6 +469,16 @@ func _find_spawn_position(level_instance: Node2D, avoid_point: Vector2, avoid_ra
 func _wait_physics() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
+
+# Ennemis plus forts selon le niveau du donjon et la profondeur de la salle.
+# Appelé avant add_child : current_health est initialisé à max_health dans _ready.
+func _scale_enemy(enemy: Node, depth: int) -> void:
+	if "max_health" in enemy:
+		enemy.max_health = GAME.get_enemy_max_health(enemy.max_health, depth)
+	if "attack_damage" in enemy:
+		enemy.attack_damage = GAME.get_enemy_damage(enemy.attack_damage, depth)
+	if "speed_multiplier" in enemy:
+		enemy.speed_multiplier = GAME.get_enemy_speed_multiplier(depth)
 
 func _get_level_center(level_instance: Node2D) -> Vector2:
 	if level_instance.has_method("get_center_position"):

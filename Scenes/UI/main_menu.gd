@@ -45,6 +45,7 @@ func _build_main_page() -> Control:
 	box.add_child(title)
 
 	box.add_child(_make_bank_label())
+	box.add_child(_make_label("Donjon niveau %d" % GAME.dungeon_level, 14, Color(0.93, 0.86, 0.75)))
 	box.add_child(_spacer(16))
 
 	_new_game_button = _make_button("Nouvelle partie", GAME.start_new_game)

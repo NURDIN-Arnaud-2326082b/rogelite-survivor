@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://cp6mnnhhd54us"]
+[gd_scene load_steps=15 format=3 uid="uid://cp6mnnhhd54us"]
 
 [ext_resource type="Script" uid="uid://1r4qb1ojh1ip" path="res://Scenes/DungeonGenerator/dungeon_generator.gd" id="1_c11oi"]
 [ext_resource type="Texture2D" uid="uid://dtuccp6yut6o4" path="res://wall.png" id="2_s0wv6"]
@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://becnsymvybbrg" path="res://Scenes/Actors/Enemies/Skeleton.tscn" id="7_skeleton"]
 [ext_resource type="PackedScene" uid="uid://bgqbq1tdk6rll" path="res://Scenes/objects/Jars/jar.tscn" id="8_jar"]
 [ext_resource type="PackedScene" uid="uid://ke0uw5kblpx3" path="res://Scenes/objects/Chests/chest.tscn" id="9_chest"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Enemies/Goblin.tscn" id="10_goblin"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_s0wv6"]
 resource_name = "Wall"
@@ -39,7 +40,7 @@ position = Vector2(-1, 0)
 script = ExtResource("1_c11oi")
 level_scene = ExtResource("5_level")
 player_scene = ExtResource("6_player")
-enemy_scenes = Array[PackedScene]([ExtResource("7_skeleton")])
+enemy_scenes = Array[PackedScene]([ExtResource("7_skeleton"), ExtResource("10_goblin")])
 jar_scene = ExtResource("8_jar")
 chest_scene = ExtResource("9_chest")
 

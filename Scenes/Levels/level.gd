@@ -2,6 +2,9 @@ extends Node2D
 
 signal room_finished
 
+# Tous les types d'ennemis (Skeleton, Goblin...) héritent de ce script
+const ENEMY_SCRIPT := preload("res://Scenes/Actors/Enemies/Enemy.gd")
+
 var cell_position : Vector2
 var distance_from_entry : int
 var level_order : int  # 0 = entrée, dernier = sortie
@@ -175,12 +178,12 @@ func _ready() -> void:
 func _count_enemies() -> void:
 	var count = 0
 	for child in get_children():
-		if child is Skeleton:
+		if child is ENEMY_SCRIPT:
 			count += 1
 	print("Level ", level_order, " has ", count, " enemies")
 	
 func _on_actor_died(actor: Actor) -> void:
-	if not (actor is Skeleton):
+	if not (actor is ENEMY_SCRIPT):
 		return
 	
 	# Vérifier si cet acteur est dans CE level
@@ -199,7 +202,7 @@ func check_room_finished() -> void:
 	# le temps de son animation de mort : il ne doit pas être compté.
 	var enemies_count = 0
 	for child in get_children():
-		if child is Skeleton and is_instance_valid(child) and not child.is_queued_for_deletion() \
+		if child is ENEMY_SCRIPT and is_instance_valid(child) and not child.is_queued_for_deletion() \
 				and child.current_state != Actor.STATE.DEAD:
 			enemies_count += 1
 
