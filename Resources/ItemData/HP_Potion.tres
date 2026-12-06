@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="ItemData" load_steps=6 format=3 uid="uid://mlo5swgxrit6"]
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://mlo5swgxrit6"]
 
 [ext_resource type="Texture2D" uid="uid://ds43abeqpgmgf" path="res://Scenes/Sprites/InventoryItemSpriteSheet.png" id="1_qqt4e"]
 [ext_resource type="Script" uid="uid://ctcvgqclp5yeu" path="res://Scenes/objects/Item/ItemData.gd" id="1_qu8lr"]

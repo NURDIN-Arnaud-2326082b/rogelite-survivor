@@ -1,6 +1,6 @@
-[gd_scene load_steps=10 format=3 uid="uid://ke0uw5kblpx3"]
+[gd_scene format=3 uid="uid://ke0uw5kblpx3"]
 
-[ext_resource type="Script" uid="uid://bwybv1hqfn33b" path="res://Scenes/objects/Scripts/chest.gd" id="1_8spyi"]
+[ext_resource type="Script" uid="uid://bwybv1hqfn33b" path="res://Scenes/objects/Chests/chest.gd" id="1_8spyi"]
 [ext_resource type="Texture2D" uid="uid://dsrf2r1uyidbj" path="res://Scenes/Sprites/Chest_SpriteSheet.png" id="1_gdg1v"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_8spyi"]

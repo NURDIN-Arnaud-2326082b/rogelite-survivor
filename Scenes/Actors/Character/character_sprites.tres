@@ -1,4 +1,4 @@
-[gd_resource type="SpriteFrames" load_steps=72 format=3 uid="uid://dcsdx8ouqued4"]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dcsdx8ouqued4"]
 
 [ext_resource type="Texture2D" uid="uid://8senw22sy02q" path="res://Scenes/Sprites/Character_SpriteSheet.png" id="1_t8k0r"]
 [ext_resource type="Texture2D" uid="uid://d2daf8428e76a" path="res://Scenes/Sprites/Character_SpriteSheet_Block_hurt.png" id="2_a8jyp"]
@@ -291,7 +291,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ig0x5")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attackDown",
 "speed": 10.0
 }, {
@@ -308,7 +308,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_t2ej2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attackLeft",
 "speed": 10.0
 }, {
@@ -325,7 +325,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_nn53j")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attackRight",
 "speed": 10.0
 }, {
@@ -342,7 +342,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ejo4p")
 }],
-"loop": false,
+"loop": 0,
 "name": &"attackUp",
 "speed": 10.0
 }, {
@@ -350,7 +350,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8eai4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"blockDown",
 "speed": 10.0
 }, {
@@ -358,7 +358,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_0lgxj")
 }],
-"loop": true,
+"loop": 1,
 "name": &"blockLeft",
 "speed": 10.0
 }, {
@@ -366,7 +366,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1yko6")
 }],
-"loop": true,
+"loop": 1,
 "name": &"blockRight",
 "speed": 10.0
 }, {
@@ -374,7 +374,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jp5ff")
 }],
-"loop": true,
+"loop": 1,
 "name": &"blockUp",
 "speed": 10.0
 }, {
@@ -385,7 +385,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_0vk2d")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hurtDown",
 "speed": 5.0
 }, {
@@ -396,7 +396,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_wprbn")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hurtLeft",
 "speed": 5.0
 }, {
@@ -407,7 +407,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2ub68")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hurtRight",
 "speed": 5.0
 }, {
@@ -418,7 +418,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1k0gp")
 }],
-"loop": false,
+"loop": 0,
 "name": &"hurtUp",
 "speed": 5.0
 }, {
@@ -426,7 +426,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_xmiqq")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idleDown",
 "speed": 5.0
 }, {
@@ -434,7 +434,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_g3ydg")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idleLeft",
 "speed": 5.0
 }, {
@@ -442,7 +442,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_b07qn")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idleRight",
 "speed": 5.0
 }, {
@@ -450,7 +450,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4wxdq")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idleUp",
 "speed": 5.0
 }, {
@@ -467,7 +467,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8trwl")
 }],
-"loop": true,
+"loop": 1,
 "name": &"moveDown",
 "speed": 10.0
 }, {
@@ -484,7 +484,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_bj41f")
 }],
-"loop": true,
+"loop": 1,
 "name": &"moveLeft",
 "speed": 10.0
 }, {
@@ -501,7 +501,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_xpnt4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"moveRight",
 "speed": 10.0
 }, {
@@ -518,7 +518,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_lr6rh")
 }],
-"loop": true,
+"loop": 1,
 "name": &"moveUp",
 "speed": 10.0
 }, {
@@ -538,7 +538,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_q3lmp")
 }],
-"loop": false,
+"loop": 0,
 "name": &"parryDown",
 "speed": 10.0
 }, {
@@ -558,7 +558,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_jxfpt")
 }],
-"loop": false,
+"loop": 0,
 "name": &"parryLeft",
 "speed": 10.0
 }, {
@@ -578,7 +578,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_ajs58")
 }],
-"loop": false,
+"loop": 0,
 "name": &"parryRight",
 "speed": 10.0
 }, {
@@ -598,7 +598,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_fgquu")
 }],
-"loop": false,
+"loop": 0,
 "name": &"parryUp",
 "speed": 10.0
 }]

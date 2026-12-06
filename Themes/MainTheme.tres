@@ -1,4 +1,4 @@
-[gd_resource type="Theme" load_steps=6 format=3 uid="uid://gtqfelpx2igg"]
+[gd_resource type="Theme" format=3 uid="uid://gtqfelpx2igg"]
 
 [ext_resource type="Texture2D" uid="uid://bl8ja4rvne0q3" path="res://icon.svg" id="1_ota51"]
 [ext_resource type="FontFile" uid="uid://bjnnp7wjck2cn" path="res://Scenes/Sprites/BabaMediumPixels.ttf" id="2_wfqup"]

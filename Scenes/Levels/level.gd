@@ -105,19 +105,27 @@ func set_navigation(prev, next, order: int) -> void:
 	next_level = next
 	level_order = order
 
+var _is_teleporting := false
+
 func go_to_next_level():
-	if next_level != null:
-		print("Teleporting to next level: ", next_level.level_order)
-		_teleport_player_to_level(next_level)
-		EVENTS.emit_signal("change_level", next_level)
+	_request_teleport(next_level)
 
 func go_to_previous_level():
-	if previous_level != null:
-		print("Teleporting to previous level: ", previous_level.level_order)
-		_teleport_player_to_level(previous_level)
-		EVENTS.emit_signal("change_level", previous_level)
+	_request_teleport(previous_level)
+
+# Appelé depuis un callback physique (body_entered de la porte) : on ne peut pas
+# retirer/ajouter un corps physique pendant le traitement des collisions, donc
+# la téléportation est différée à la fin de la frame. Le verrou évite que les
+# body_entered répétés de la même frame déclenchent plusieurs téléportations.
+func _request_teleport(target_level: Node2D) -> void:
+	if target_level == null or _is_teleporting:
+		return
+	_is_teleporting = true
+	print("Teleporting to level: ", target_level.level_order)
+	_teleport_player_to_level.call_deferred(target_level)
 
 func _teleport_player_to_level(target_level: Node2D) -> void:
+	_is_teleporting = false
 	# Trouver le joueur dans ce level
 	var player = null
 	for child in get_children():
@@ -141,6 +149,7 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 	player.position = target_level.get_center_position()
 	
 	print("Player teleported to level ", target_level.level_order)
+	EVENTS.emit_signal("change_level", target_level)
 
 func _ready() -> void:
 	EVENTS.connect("actor_died", Callable(self, "_on_actor_died"))

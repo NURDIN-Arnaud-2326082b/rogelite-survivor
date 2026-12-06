@@ -40,6 +40,13 @@ func _ready() -> void:
 		animated_sprite.material = animated_sprite.material.duplicate()
 
 func _find_dir_name(dir: Vector2) -> String:
+	# Une direction diagonale (ex : déplacement en diagonale du joueur) n'a pas
+	# d'animation : on la ramène à la direction cardinale la plus proche.
+	if dir != Vector2.ZERO and not dir in dir_dict.values():
+		if abs(dir.x) > abs(dir.y):
+			dir = Vector2.RIGHT if dir.x > 0 else Vector2.LEFT
+		else:
+			dir = Vector2.DOWN if dir.y > 0 else Vector2.UP
 	var dir_array = dir_dict.values()
 	var dir_index = dir_array.find(dir)
 	if dir_index != -1:

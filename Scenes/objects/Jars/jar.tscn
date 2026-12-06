@@ -1,6 +1,6 @@
-[gd_scene load_steps=15 format=3 uid="uid://bgqbq1tdk6rll"]
+[gd_scene format=3 uid="uid://bgqbq1tdk6rll"]
 
-[ext_resource type="Script" uid="uid://bcrnaola47dkx" path="res://Scenes/objects/Scripts/jar.gd" id="1_dn0cs"]
+[ext_resource type="Script" uid="uid://bcrnaola47dkx" path="res://Scenes/objects/Jars/jar.gd" id="1_dn0cs"]
 [ext_resource type="Texture2D" uid="uid://cnpjsnfjvqiww" path="res://Scenes/Sprites/Jar_SpriteSheet.png" id="2_oncpx"]
 [ext_resource type="Script" uid="uid://puhucld0smlm" path="res://Scenes/Behaviors/dropper_behavior.gd" id="3_wf5nk"]
 [ext_resource type="Resource" uid="uid://ccgcntcbafjiw" path="res://Resources/ItemDropWeight/HP_Potion_Weight.tres" id="4_s88sm"]

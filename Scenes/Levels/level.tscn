@@ -2,8 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://dtnbol84gjxl0" path="res://Scenes/Character/Sprites/Tileset.png" id="1_k5f4k"]
 [ext_resource type="PackedScene" uid="uid://6furg4ckfmc6" path="res://Scenes/Character/character.tscn" id="2_6phgx"]
-[ext_resource type="PackedScene" uid="uid://bgqbq1tdk6rll" path="res://Scenes/objects/jar.tscn" id="3_6phgx"]
-[ext_resource type="PackedScene" uid="uid://ke0uw5kblpx3" path="res://Scenes/objects/chest.tscn" id="4_81xng"]
+[ext_resource type="PackedScene" uid="uid://bgqbq1tdk6rll" path="res://Scenes/objects/Jars/jar.tscn" id="3_6phgx"]
+[ext_resource type="PackedScene" uid="uid://ke0uw5kblpx3" path="res://Scenes/objects/Chests/chest.tscn" id="4_81xng"]
 [ext_resource type="PackedScene" uid="uid://be8egvq1hbt71" path="res://Scenes/UI/ui.tscn" id="6_8c0lf"]
 [ext_resource type="Script" uid="uid://dkrwsuo2t5246" path="res://Scenes/Levels/CoinFactory.gd" id="10_oqgf2"]
 

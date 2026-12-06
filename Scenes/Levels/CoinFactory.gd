@@ -1,7 +1,7 @@
 extends Node2D
 class_name ItemFactory
 
-var coin_scene := preload("res://Scenes/objects/Scripts/coin.tscn")
+var coin_scene := preload("res://Scenes/objects/Coins/coin.tscn")
 var item_scene := preload("res://Scenes/objects/Item/item.tscn")
 
 func _ready() -> void:

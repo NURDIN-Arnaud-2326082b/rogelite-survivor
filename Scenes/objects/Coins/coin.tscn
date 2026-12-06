@@ -1,7 +1,7 @@
-[gd_scene load_steps=27 format=3 uid="uid://b2q42wh0bc8u6"]
+[gd_scene format=3 uid="uid://b2q42wh0bc8u6"]
 
 [ext_resource type="Texture2D" uid="uid://cl3lr83x8hkfp" path="res://Scenes/Sprites/PetitePiece_SpriteSheet.png" id="1_onpfl"]
-[ext_resource type="Script" uid="uid://cx31jkiqweagb" path="res://Scenes/objects/Scripts/coin.gd" id="1_wgiwq"]
+[ext_resource type="Script" uid="uid://cx31jkiqweagb" path="res://Scenes/objects/Coins/coin.gd" id="1_wgiwq"]
 [ext_resource type="PackedScene" uid="uid://cv3nyjo4wakae" path="res://Scenes/Behaviors/CollectableBehavior.tscn" id="2_r7v8q"]
 [ext_resource type="Texture2D" uid="uid://bsnwgb7aiy6qd" path="res://Scenes/Sprites/PetitePieceShadow_SpriteSheet.png" id="2_wgiwq"]
 [ext_resource type="AudioStream" uid="uid://r0bnf8ibi62h" path="res://Scenes/Sprites/Validation.ogg" id="5_rx7io"]

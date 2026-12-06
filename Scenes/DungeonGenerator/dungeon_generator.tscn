@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://30h35h7kdd01" path="res://Scenes/level.tscn" id="5_level"]
 [ext_resource type="PackedScene" uid="uid://6furg4ckfmc6" path="res://Scenes/Actors/Character/Character.tscn" id="6_player"]
 [ext_resource type="PackedScene" uid="uid://becnsymvybbrg" path="res://Scenes/Actors/Enemies/Skeleton.tscn" id="7_skeleton"]
-[ext_resource type="PackedScene" uid="uid://bgqbq1tdk6rll" path="res://Scenes/objects/Scripts/jar.tscn" id="8_jar"]
+[ext_resource type="PackedScene" uid="uid://bgqbq1tdk6rll" path="res://Scenes/objects/Jars/jar.tscn" id="8_jar"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_s0wv6"]
 resource_name = "Wall"

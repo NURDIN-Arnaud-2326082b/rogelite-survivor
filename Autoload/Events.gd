@@ -1,6 +1,8 @@
 extends Node
 
-# warnings-disable
+# Bus de signaux global : les signaux sont émis depuis d'autres scripts
+# (EVENTS.emit_signal(...)), on désactive donc l'avertissement "unused_signal".
+@warning_ignore_start("unused_signal")
 signal coin_collected()
 signal nb_coins_changed(new_count: int)
 signal character_hp_changed(new_hp: int)
@@ -11,3 +13,4 @@ signal spawn_special_item(item_scene: PackedScene, position: Vector2)
 signal object_collected(item_data: ItemData)
 signal item_used(item_data: ItemData)  # Un item de l'inventaire a été consommé
 signal character_mp_changed(new_mp: int)
+signal change_level(new_level: Node2D)  # Le joueur vient d'arriver dans un autre level

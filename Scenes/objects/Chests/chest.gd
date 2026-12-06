@@ -2,7 +2,7 @@ extends StaticBody2D
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
-@export var coin_scene: PackedScene = preload("res://Scenes/objects/Scripts/coin.tscn")
+@export var coin_scene: PackedScene = preload("res://Scenes/objects/Coins/coin.tscn")
 
 enum STATE {
 	IDLE,
