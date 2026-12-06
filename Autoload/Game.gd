@@ -1,14 +1,61 @@
 extends Node
 
-var nb_coins: int = 0
-
-func _ready() -> void:
-	EVENTS.connect("coin_collected", Callable(self, "_on_EVENTS_coin_collected"))
+# Autoload GAME : état de la partie en cours + progression entre les parties.
+#
+# Économie (voir aussi DungeonGenerator, chest.gd, jar.gd, Skeleton.gd) :
+#  - pendant une partie, les pièces ramassées vont dans nb_coins (affiché dans le HUD)
+#  - à la fin de la partie (mort ou victoire), elles sont versées dans la banque
+#    (bank_coins), sauvegardée sur disque. La grosse récompense d'une victoire est
+#    le coffre qui apparaît quand la dernière salle est vidée (DungeonGenerator).
+#  - la banque sert à acheter des améliorations permanentes dans le menu principal
 
 const MAIN_MENU_SCENE := "res://Scenes/UI/main_menu.tscn"
 const GAME_SCENE := "res://Scenes/DungeonGenerator/dungeon_generator.tscn"
+const SAVE_PATH := "user://save.cfg"
 
+const DEATH_COIN_RATIO := 1.0  # Part des pièces conservées à la mort (1.0 = toutes)
+
+# Améliorations permanentes. costs[i] = prix pour passer du niveau i au niveau i+1.
+const UPGRADES := {
+	"max_hp": {
+		"name": "Vitalité",
+		"description": "+2 PV max",
+		"costs": [15, 30, 50, 75, 100],
+	},
+	"damage": {
+		"name": "Force",
+		"description": "+1 dégât par coup",
+		"costs": [40, 90, 150],
+	},
+	"speed": {
+		"name": "Agilité",
+		"description": "+8% de vitesse",
+		"costs": [20, 40, 65, 95],
+	},
+	"fortune": {
+		"name": "Fortune",
+		"description": "+15% de chance qu'une pièce compte double",
+		"costs": [30, 70, 120],
+	},
+}
+
+var nb_coins: int = 0           # Pièces de la partie en cours
+var bank_coins: int = 0         # Pièces conservées entre les parties
+var upgrade_levels := {}        # id -> niveau acheté
+var last_run_coins := 0         # Bilan de la dernière partie (écran de fin)
+var _run_banked := false
 var _is_changing_scene := false
+
+signal bank_changed(new_bank: int)
+signal upgrade_bought(upgrade_id: String, new_level: int)
+
+func _ready() -> void:
+	EVENTS.connect("coin_collected", Callable(self, "_on_EVENTS_coin_collected"))
+	EVENTS.player_died.connect(_bank_run)
+	EVENTS.player_won.connect(_bank_run)
+	load_game()
+
+# --- Changement de scène ---------------------------------------------------------
 
 # Lance une nouvelle partie : fondu au noir, remise à zéro, nouveau donjon.
 # Le DungeonGenerator termine la transition ("Salle 1") une fois le joueur placé.
@@ -24,13 +71,19 @@ func _change_scene(scene_path: String) -> void:
 		return
 	_is_changing_scene = true
 	await TRANSITION.fade_out()
+	# Partie abandonnée en cours de route : on garde quand même ses pièces
+	if scene_path == MAIN_MENU_SCENE and nb_coins > 0 and not _run_banked:
+		_bank_run()
 	# Ce qui persiste entre les scènes (autoloads) est remis à zéro
 	INVENTORY.clear()
 	reset_coins()
+	_run_banked = false
 	# La nouvelle scène a besoin que le jeu tourne (génération du donjon...)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene_path)
 	_is_changing_scene = false
+
+# --- Pièces de la partie ---------------------------------------------------------
 
 func get_coins() -> int:
 	return nb_coins
@@ -45,5 +98,92 @@ func set_nb_coins(count: int) -> void:
 	EVENTS.emit_signal("nb_coins_changed", nb_coins)
 
 func _on_EVENTS_coin_collected() -> void:
-	print("Coin collected!")
-	set_nb_coins(nb_coins + 1)
+	var amount := 1
+	if randf() < get_fortune_chance():
+		amount = 2
+	set_nb_coins(nb_coins + amount)
+
+# Verse les pièces de la partie dans la banque (une seule fois par partie)
+# (DEATH_COIN_RATIO ne s'applique qu'à la mort : une victoire garde toujours tout)
+func _bank_run() -> void:
+	if _run_banked:
+		return
+	_run_banked = true
+	var died := get_tree().get_nodes_in_group("Player").any(
+			func(node): return node is Actor and node.current_state == Actor.STATE.DEAD)
+	last_run_coins = int(nb_coins * (DEATH_COIN_RATIO if died else 1.0))
+	add_bank_coins(last_run_coins)
+	print("Run banked: ", last_run_coins, " -> bank ", bank_coins)
+
+func get_run_summary() -> String:
+	return "Pièces gagnées : %d\nTotal en banque : %d" % [last_run_coins, bank_coins]
+
+# --- Banque et améliorations -----------------------------------------------------
+
+func add_bank_coins(amount: int) -> void:
+	bank_coins += amount
+	bank_changed.emit(bank_coins)
+	save_game()
+
+func get_upgrade_level(upgrade_id: String) -> int:
+	return upgrade_levels.get(upgrade_id, 0)
+
+func get_upgrade_max_level(upgrade_id: String) -> int:
+	return UPGRADES[upgrade_id].costs.size()
+
+# Prix du prochain niveau, -1 si l'amélioration est au maximum
+func get_upgrade_cost(upgrade_id: String) -> int:
+	var level := get_upgrade_level(upgrade_id)
+	var costs : Array = UPGRADES[upgrade_id].costs
+	return costs[level] if level < costs.size() else -1
+
+func can_buy_upgrade(upgrade_id: String) -> bool:
+	var cost := get_upgrade_cost(upgrade_id)
+	return cost != -1 and bank_coins >= cost
+
+func buy_upgrade(upgrade_id: String) -> bool:
+	if not can_buy_upgrade(upgrade_id):
+		return false
+	bank_coins -= get_upgrade_cost(upgrade_id)
+	upgrade_levels[upgrade_id] = get_upgrade_level(upgrade_id) + 1
+	save_game()
+	bank_changed.emit(bank_coins)
+	upgrade_bought.emit(upgrade_id, upgrade_levels[upgrade_id])
+	return true
+
+# Effets des améliorations (lus par Character au début de chaque partie)
+func get_bonus_max_hp() -> int:
+	return get_upgrade_level("max_hp") * 2
+
+func get_bonus_damage() -> int:
+	return get_upgrade_level("damage")
+
+func get_speed_multiplier() -> float:
+	return 1.0 + 0.08 * get_upgrade_level("speed")
+
+func get_fortune_chance() -> float:
+	return 0.15 * get_upgrade_level("fortune")
+
+# --- Sauvegarde ------------------------------------------------------------------
+
+func save_game() -> void:
+	var config := ConfigFile.new()
+	config.set_value("progression", "bank_coins", bank_coins)
+	config.set_value("progression", "upgrades", upgrade_levels)
+	var err := config.save(SAVE_PATH)
+	if err != OK:
+		push_error("Impossible de sauvegarder la progression (%s)" % error_string(err))
+
+func load_game() -> void:
+	var config := ConfigFile.new()
+	if config.load(SAVE_PATH) != OK:
+		return  # Première partie : pas encore de sauvegarde
+	bank_coins = config.get_value("progression", "bank_coins", 0)
+	upgrade_levels = config.get_value("progression", "upgrades", {})
+
+# Remet toute la progression à zéro (utile pour tester l'équilibrage)
+func reset_progression() -> void:
+	bank_coins = 0
+	upgrade_levels = {}
+	save_game()
+	bank_changed.emit(bank_coins)

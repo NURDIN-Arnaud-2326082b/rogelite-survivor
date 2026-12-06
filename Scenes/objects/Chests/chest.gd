@@ -12,6 +12,10 @@ enum STATE {
 
 var current_state: int = STATE.IDLE
 
+# Nombre de pièces du coffre. Fixé par le DungeonGenerator selon la profondeur
+# de la salle ; -1 = tirage par défaut (coffre posé à la main dans une scène).
+@export var coin_count := -1
+
 func interact() -> void:
 	if current_state != STATE.IDLE:
 		return
@@ -20,9 +24,10 @@ func interact() -> void:
 	animated_sprite.play("open")
 		
 func _spawn_content() -> void:
-	var coin_count: int = randi() % 5 + 1  # Génère entre 1 et 5 pièces
-	for i in coin_count:
-		var offset: Vector2 = Vector2(randf_range(-16, 16), randf_range(-16, 16))
+	var count := coin_count if coin_count >= 0 else randi_range(1, 5)
+	var spread := 16.0 + count  # Plus il y a de pièces, plus elles s'étalent
+	for i in count:
+		var offset: Vector2 = Vector2(randf_range(-spread, spread), randf_range(-spread, spread))
 		EVENTS.emit_signal("spawn_special_item", coin_scene, global_position + offset)
 
 func _on_animated_sprite_2d_animation_finished() -> void:

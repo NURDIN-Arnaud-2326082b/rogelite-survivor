@@ -205,6 +205,14 @@ func _on_frame_changed() -> void:
 		if animated_sprite.frame == 2:
 			_attack_effect()
 
+const COIN_SCENE := preload("res://Scenes/objects/Coins/coin.tscn")
+@export var coin_drop_chance := 0.4  # Chance de lâcher une pièce à la mort
+
+func die() -> void:
+	if current_state != STATE.DEAD and randf() < coin_drop_chance:
+		EVENTS.emit_signal("spawn_special_item", COIN_SCENE, global_position)
+	super()
+
 func _hurt() -> void:
 	if current_state == STATE.BLOCK or current_state == STATE.DEAD:
 		return

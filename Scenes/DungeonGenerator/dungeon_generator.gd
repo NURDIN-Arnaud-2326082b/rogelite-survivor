@@ -23,6 +23,9 @@ enum CELL_TYPE {
 @export var min_jars_per_level := 1
 @export var max_jars_per_level := 4
 @export var jar_entry_bonus := 0  # Pots en plus dans le level d'entrée
+@export var chest_scene : PackedScene  # Coffre de récompense, apparaît quand la dernière salle est vidée
+@export var reward_chest_base_coins := 20  # Pièces du coffre : base + par_salle * profondeur + 0..5
+@export var reward_chest_coins_per_room := 2
 @export var level_spacing := Vector2(1920, 1080)  # Espacement entre chaque level (taille d'un level)
 var grid : Array = []
 @onready var tile_map : TileMapLayer = $TileMapLayer
@@ -67,11 +70,12 @@ func _ready() -> void:
 # Écrans de fin de partie (recommencer / menu principal)
 func _add_end_screens() -> void:
 	var end_screen_script := preload("res://Scenes/UI/end_screen.gd")
+	# Le bilan est lu après que GAME a versé les pièces dans la banque
+	# (GAME est un autoload, il est connecté aux signaux avant ces écrans)
 	add_child(end_screen_script.new("VOUS ÊTES MORT", Color(0.85, 0.15, 0.15),
-			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true))
+			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true, GAME.get_run_summary))
 	add_child(end_screen_script.new("VICTOIRE !", Color(0.95, 0.85, 0.35),
-			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false,
-			func(): return "Pièces récoltées : %d" % GAME.get_coins()))
+			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false, GAME.get_run_summary))
 
 func _generate_dungeon() -> void:
 	print("Starting dungeon generation")
@@ -331,6 +335,11 @@ func _generate_levels() -> void:
 	for i in range(level_instances.size()):
 		_spawn_enemies_in_level(level_instances[i], djikstra_map[i].distance)
 
+	# Récompense de fin : le coffre apparaît quand la dernière salle est vidée
+	var exit_level = get_level_at(exit_cell)
+	if exit_level and exit_level.has_signal("room_finished"):
+		exit_level.room_finished.connect(_spawn_reward_chest.bind(exit_level), CONNECT_ONE_SHOT)
+
 	# Une salle sans ennemi (aucune place trouvée...) doit quand même ouvrir sa porte
 	await _wait_physics()
 	for level in level_instances:
@@ -387,6 +396,37 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 		spawned += 1
 
 	print("Spawned ", spawned, " enemies in level at distance ", distance)
+
+# Coffre de récompense de la dernière salle. Sa valeur grandit avec la longueur
+# du donjon (environ 32 à 43 pièces pour une sortie à 6-9 salles de l'entrée).
+func _spawn_reward_chest(exit_level: Node2D) -> void:
+	if chest_scene == null:
+		return
+	var distance := get_distance_to_entry(exit_cell)
+	var coins := reward_chest_base_coins + reward_chest_coins_per_room * distance + randi_range(0, 5)
+
+	# Au centre de la salle si la place est libre et que le joueur n'y est pas, sinon ailleurs
+	var player_pos := Vector2.INF
+	for child in exit_level.get_children():
+		if child is Character:
+			player_pos = child.position
+	var pos := _get_level_center(exit_level)
+	var center_blocked := player_pos != Vector2.INF and pos.distance_to(player_pos) < 64.0
+	if center_blocked or not exit_level.is_position_free(pos, 32.0):
+		pos = exit_level.get_random_spawn_position(player_pos, 64.0)
+	if pos == Vector2.INF:
+		pos = _get_level_center(exit_level)
+
+	var chest = chest_scene.instantiate()
+	chest.coin_count = coins
+	chest.position = pos
+	exit_level.add_child(chest)
+
+	# Petite apparition
+	chest.scale = Vector2.ZERO
+	var tween := chest.create_tween()
+	tween.tween_property(chest, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	print("Reward chest with ", coins, " coins")
 
 func _spawn_jars_in_level(level_instance: Node2D, distance: int) -> void:
 	if jar_scene == null:

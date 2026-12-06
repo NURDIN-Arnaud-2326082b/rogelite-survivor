@@ -12,6 +12,9 @@ enum STATE {
 
 var current_state: int = STATE.IDLE
 
+const COIN_SCENE := preload("res://Scenes/objects/Coins/coin.tscn")
+@export var coin_chance := 0.2  # Chance qu'un pot cassé contienne une pièce
+
 func destroy() -> void:
 	if current_state != STATE.IDLE:
 		return
@@ -30,3 +33,6 @@ func _on_animated_sprite_2d_animation_finished() -> void:
 		# drop item
 		if dropper_behavior:
 			dropper_behavior.drop_item()
+		if randf() < coin_chance:
+			var offset := Vector2(randf_range(-10, 10), randf_range(-10, 10))
+			EVENTS.emit_signal("spawn_special_item", COIN_SCENE, global_position + offset)

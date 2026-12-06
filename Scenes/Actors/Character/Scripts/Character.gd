@@ -1,7 +1,18 @@
 extends Actor
 class_name Character
 
-const SPEED = 300.0
+const BASE_SPEED = 300.0
+var speed := BASE_SPEED
+
+# Applique les améliorations achetées dans le menu (autoload GAME)
+func _ready() -> void:
+	super()
+	max_health += GAME.get_bonus_max_hp()
+	current_health = max_health
+	attack_damage += GAME.get_bonus_damage()
+	speed = BASE_SPEED * GAME.get_speed_multiplier()
+	EVENTS.emit_signal("character_max_hp_changed", max_health)
+	EVENTS.emit_signal("character_hp_changed", current_health)
 
 @export var max_mana: int = 100
 @onready var current_mana: int = max_mana
@@ -94,7 +105,7 @@ func _physics_process(_delta: float) -> void:
 func _move() -> void:
 	moving_direction.x = Input.get_axis("ui_left", "ui_right")
 	moving_direction.y = Input.get_axis("ui_up", "ui_down")	
-	velocity = moving_direction.normalized() * SPEED
+	velocity = moving_direction.normalized() * speed
 	move_and_slide()
 
 func _hurt() -> void:

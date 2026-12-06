@@ -8,6 +8,7 @@ var facing_direction: Vector2 = Vector2.DOWN
 var moving_direction: Vector2 = Vector2.ZERO
 
 @export var max_health: int = 3
+@export var attack_damage: int = 1
 @onready var current_health: int = max_health
 
 var dir_dict = {
@@ -108,7 +109,7 @@ func _attack_effect() -> void:
 			if not block_successful:
 				if body.has_method("_hurt"):
 					body._hurt()
-				body._deal_damage(1)
+				body._deal_damage(attack_damage)
 		if body.has_method("destroy"):
 			body.destroy()
 		if body.has_method("interact"):
