@@ -6,3 +6,5 @@
 script = ExtResource("1_data")
 environment_name = "Château"
 level_scenes = Array[String](["res://Scenes/Levels/Castle/castle_hall.tscn", "res://Scenes/Levels/Castle/castle_banquet.tscn", "res://Scenes/Levels/Castle/castle_armory.tscn", "res://Scenes/Levels/Castle/castle_court.tscn"])
+boss_level_scene = "res://Scenes/Levels/Castle/castle_boss.tscn"
+boss_scene = "res://Scenes/Actors/Enemies/Bosses/Baron.tscn"
