@@ -1,6 +1,7 @@
 extends Area2D
 
 # Flèche tirée par l'archer : vole tout droit jusqu'au premier obstacle.
+# Elle traverse les ennemis (calque absent de son collision_mask).
 # Elle peut être bloquée ou parée comme une attaque au corps à corps (Actor.receive_hit).
 
 @export var speed := 340.0
@@ -17,9 +18,6 @@ func _physics_process(delta: float) -> void:
 	position += direction * speed * delta
 
 func _on_body_entered(body: Node2D) -> void:
-	# Les ennemis ne se tirent pas dessus
-	if body is Enemy:
-		return
 	if body is Character:
 		body.receive_hit(attack_damage, direction)
 	elif body.has_method("destroy"):

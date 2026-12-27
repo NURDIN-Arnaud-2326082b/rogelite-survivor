@@ -18,7 +18,7 @@ var is_room_finished := false
 
 @export var spawn_margin := 64.0  # Distance minimale aux bords (murs) pour faire apparaître quelque chose
 @export var spawn_check_radius := 24.0  # Rayon de place libre exigé autour d'un ennemi qui apparaît
-@export_flags_2d_physics var spawn_collision_mask := 1  # Calques considérés comme obstacles (murs = calque 1)
+@export_flags_2d_physics var spawn_collision_mask := 15  # Calques considérés comme obstacles (murs, joueur, ennemis, objets)
 @export var door_clear_radius := 96.0  # Zone gardée libre devant la porte
 
 @onready var _nav_region : NavigationRegion2D = get_node_or_null("NavigationRegion2D")

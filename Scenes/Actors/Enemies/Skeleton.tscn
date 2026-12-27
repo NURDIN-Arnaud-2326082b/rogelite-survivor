@@ -537,6 +537,8 @@ animations = [{
 radius = 24.186773
 
 [node name="Skeleton" instance=ExtResource("1_ymjbh")]
+collision_layer = 4
+collision_mask = 15
 script = ExtResource("2_624h6")
 max_health = 2
 
@@ -547,16 +549,24 @@ animation = &"idleDown"
 [node name="CollisionShape2D" parent="." index="1"]
 shape = ExtResource("3_j1vji")
 
+[node name="AttackHitBox" parent="." index="2"]
+collision_layer = 0
+collision_mask = 14
+
 [node name="CollisionShape2D" parent="AttackHitBox" index="0"]
 shape = ExtResource("4_624h6")
 
 [node name="DetectionArea" type="Area2D" parent="." index="3"]
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" index="0"]
 scale = Vector2(20, 20)
 shape = SubResource("CircleShape2D_624h6")
 
 [node name="AttackArea" type="Area2D" parent="." index="4"]
+collision_layer = 0
+collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" index="0"]
 shape = SubResource("CircleShape2D_0fjfy")

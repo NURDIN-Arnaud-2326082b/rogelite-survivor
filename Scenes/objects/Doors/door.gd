@@ -21,6 +21,8 @@ func _ready() -> void:
 
 func _setup_area() -> void:
 	area = Area2D.new()
+	area.collision_layer = 0
+	area.collision_mask = 2  # Calque "Joueur"
 	var area_collision = CollisionShape2D.new()
 	var shape = RectangleShape2D.new()
 	shape.size = collision_shape.shape.size

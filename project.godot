@@ -167,6 +167,13 @@ ui_inventory={
 )]
 }
 
+[layer_names]
+
+2d_physics/layer_1="Murs"
+2d_physics/layer_2="Joueur"
+2d_physics/layer_3="Ennemis"
+2d_physics/layer_4="Objets"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
