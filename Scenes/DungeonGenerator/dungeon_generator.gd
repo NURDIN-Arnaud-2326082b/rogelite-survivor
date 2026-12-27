@@ -15,7 +15,7 @@ enum CELL_TYPE {
 @export var exit_tile_id := Vector2i(0, 0)
 @export var level_scene : PackedScene  # La scène level à instancier
 @export var player_scene : PackedScene  # La scène du player
-@export var enemy_scenes : Array[PackedScene] = []  # Les scènes d'ennemis à spawner
+@export var enemy_scenes : Array[PackedScene] = []  # Les scènes d'ennemis à spawner, du plus simple au plus dangereux
 @export var min_enemies_per_level := 1  # Nombre minimum d'ennemis par level
 @export var max_enemies_per_level := 5  # Nombre maximum d'ennemis par level
 @export var spawn_radius := 200.0  # Pas d'ennemi à moins de ce rayon du point d'apparition du joueur (centre du level)
@@ -386,6 +386,8 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 	var distance_bonus = int(distance / 3.0)  # +1 ennemi tous les 3 tiles de distance
 	var enemy_count = min(base_count + distance_bonus + GAME.get_enemy_count_bonus(),
 			max_enemies_per_level * 2)
+	# Les types d'ennemis se débloquent avec la profondeur
+	var type_count = mini(GAME.get_enemy_type_count(distance), enemy_scenes.size())
 
 	# Position aléatoire dans la zone jouable du level, loin des murs
 	# et loin du centre (où le joueur arrive)
@@ -398,7 +400,7 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 		if pos == Vector2.INF:
 			continue
 		occupied.append(pos)
-		var enemy = enemy_scenes[randi() % enemy_scenes.size()].instantiate()
+		var enemy = enemy_scenes[randi() % type_count].instantiate()
 		_scale_enemy(enemy, distance)
 		enemy.position = pos
 		level_instance.add_child(enemy)

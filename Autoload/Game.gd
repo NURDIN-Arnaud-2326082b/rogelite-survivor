@@ -162,6 +162,11 @@ func get_enemy_speed_multiplier(depth: int) -> float:
 func get_enemy_count_bonus() -> int:
 	return int(_tier() / 2.0)
 
+# Nombre de types d'ennemis disponibles (enemy_scenes du DungeonGenerator, du plus
+# simple au plus dangereux) : un nouveau type par salle de profondeur
+func get_enemy_type_count(depth: int) -> int:
+	return 2 + depth + _tier()          # squelette + gobelin dans la première salle
+
 # Récompenses
 func get_reward_multiplier() -> float:
 	return 1.0 + 0.25 * _tier()
