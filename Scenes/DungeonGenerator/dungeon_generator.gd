@@ -72,7 +72,7 @@ func _ready() -> void:
 func _apply_dungeon_level() -> void:
 	grid_size = Vector2.ONE * GAME.get_grid_size()
 	min_path_length = GAME.get_min_path_length()
-	print("Dungeon level ", GAME.dungeon_level, ": grid ", grid_size, ", min path ", min_path_length)
+	Utils.debug_log("Dungeon level ", GAME.dungeon_level, ": grid ", grid_size, ", min path ", min_path_length)
 
 # Écrans de fin de partie (recommencer / menu principal)
 func _add_end_screens() -> void:
@@ -85,7 +85,7 @@ func _add_end_screens() -> void:
 			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false, GAME.get_victory_summary))
 
 func _generate_dungeon() -> void:
-	print("Starting dungeon generation")
+	Utils.debug_log("Starting dungeon generation")
 	_clear_levels()
 
 	# On recommence la génération du layout tant que le chemin est trop court
@@ -107,7 +107,7 @@ func _generate_dungeon() -> void:
 	_place_entry_and_exit_cells()
 	_display_djikstra_map()
 	await _generate_levels()
-	print("Dungeon generation completed in ", attempt, " attempt(s)")
+	Utils.debug_log("Dungeon generation completed in ", attempt, " attempt(s)")
 	_spawn_player()
 
 # --- Layout -----------------------------------------------------------------
@@ -290,7 +290,7 @@ func _generate_levels() -> void:
 	_level_by_cell.clear()
 
 	# djikstra_map est déjà triée par distance croissante (entrée -> sortie)
-	print("Generating ", djikstra_map.size(), " levels from djikstra map")
+	Utils.debug_log("Generating ", djikstra_map.size(), " levels from djikstra map")
 
 	for i in range(djikstra_map.size()):
 		var cell_distance : CellDistance = djikstra_map[i]
@@ -353,7 +353,7 @@ func _generate_levels() -> void:
 		if level.has_method("check_room_finished"):
 			level.check_room_finished()
 
-	print("Created ", level_instances.size(), " level instances, main path: ", get_main_path())
+	Utils.debug_log("Created ", level_instances.size(), " level instances, main path: ", get_main_path())
 
 func _spawn_player() -> void:
 	if player_scene == null:
@@ -370,7 +370,7 @@ func _spawn_player() -> void:
 	first_level.add_child(player)
 	player.set_camera_limits(first_level.get_camera_area())
 
-	print("Player spawned in entry level ", entry_cell)
+	Utils.debug_log("Player spawned in entry level ", entry_cell)
 
 	# Si l'écran est noir (on vient de "Recommencer"), on termine la transition :
 	# change_level affiche "Salle 1" puis refait apparaître l'image
@@ -407,7 +407,7 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 		level_instance.add_child(enemy)
 		spawned += 1
 
-	print("Spawned ", spawned, " enemies in level at distance ", distance)
+	Utils.debug_log("Spawned ", spawned, " enemies in level at distance ", distance)
 
 # Coffre de récompense de la dernière salle. Sa valeur grandit avec la longueur
 # du donjon (environ 32 à 43 pièces pour une sortie à 6-9 salles de l'entrée).
@@ -439,7 +439,7 @@ func _spawn_reward_chest(exit_level: Node2D) -> void:
 	chest.scale = Vector2.ZERO
 	var tween := chest.create_tween()
 	tween.tween_property(chest, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	print("Reward chest with ", coins, " coins")
+	Utils.debug_log("Reward chest with ", coins, " coins")
 
 func _spawn_jars_in_level(level_instance: Node2D, distance: int) -> void:
 	if jar_scene == null:
@@ -462,7 +462,7 @@ func _spawn_jars_in_level(level_instance: Node2D, distance: int) -> void:
 		jar.position = pos
 		level_instance.add_child(jar)
 
-	print("Spawned ", occupied.size(), " jars in level at distance ", distance)
+	Utils.debug_log("Spawned ", occupied.size(), " jars in level at distance ", distance)
 
 func _find_spawn_position(level_instance: Node2D, avoid_point: Vector2, avoid_radius: float, occupied: Array) -> Vector2:
 	if level_instance.has_method("get_random_spawn_position"):

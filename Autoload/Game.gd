@@ -115,7 +115,7 @@ func _bank_run() -> void:
 			func(node): return node is Actor and node.current_state == Actor.STATE.DEAD)
 	last_run_coins = int(nb_coins * (DEATH_COIN_RATIO if died else 1.0))
 	add_bank_coins(last_run_coins)
-	print("Run banked: ", last_run_coins, " -> bank ", bank_coins)
+	Utils.debug_log("Run banked: ", last_run_coins, " -> bank ", bank_coins)
 
 func get_run_summary() -> String:
 	return "Pièces gagnées : %d\nTotal en banque : %d" % [last_run_coins, bank_coins]

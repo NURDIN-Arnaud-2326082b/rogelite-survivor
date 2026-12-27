@@ -44,7 +44,7 @@ func use_item(item_data: ItemData) -> bool:
 			set_mana(old_mp + amount)
 			if current_mana == old_mp:
 				return false
-	print("Used ", item_data.item_name, " -> HP: ", current_health, ", MP: ", current_mana)
+	Utils.debug_log("Used ", item_data.item_name, " -> HP: ", current_health, ", MP: ", current_mana)
 	return true
 
 func set_mana(amount: int) -> void:

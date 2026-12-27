@@ -79,10 +79,10 @@ func receive_hit(damage: int, direction: Vector2) -> HIT_RESULT:
 	var is_facing_hit := facing_direction.normalized().dot(direction) < -0.5
 	if current_state == STATE.BLOCK and is_facing_hit:
 		if parry_window_timer > 0:
-			print("Parry successful!")
+			Utils.debug_log("Parry successful!")
 			_on_parry_success()
 			return HIT_RESULT.PARRIED
-		print("Block successful!")
+		Utils.debug_log("Block successful!")
 		_on_block_success()
 		return HIT_RESULT.BLOCKED
 	_hurt()
@@ -212,7 +212,7 @@ func _deal_damage(damage: int) -> void:
 		return
 	
 	set_hp(current_health - damage)
-	print("Actor HP: ", current_health)
+	Utils.debug_log("Actor HP: ", current_health)
 
 func _start_parry_window() -> void:
 	parry_window_timer = parry_window_duration
@@ -231,7 +231,7 @@ func _on_parry_success() -> void:
 	if dir_name != "" and animated_sprite.sprite_frames.has_animation("parry" + dir_name):
 		_set_animation("parry" + dir_name)
 	else:
-		print("Warning: parry animation not found for direction", dir_name)
+		push_warning("Animation parry introuvable pour la direction ", dir_name)
 
 func _get_stunned(duration: float) -> void:
 	current_state = STATE.STUNNED
@@ -240,7 +240,7 @@ func _get_stunned(duration: float) -> void:
 	var dir_name = _find_dir_name(facing_direction)
 	if dir_name != "" and animated_sprite.sprite_frames.has_animation("hurt" + dir_name):
 		_set_animation("hurt" + dir_name)
-	print("Actor stunned for", duration, "seconds")
+	Utils.debug_log("Actor stunned for", duration, "seconds")
 
 func die() -> void:
 	# Empêcher de mourir plusieurs fois

@@ -17,7 +17,7 @@ func _ready() -> void:
 	if level.has_signal("room_finished"):
 		level.room_finished.connect(_on_room_finished)
 	else:
-		print("Warning: Door's parent level doesn't have room_finished signal")
+		push_warning("Le level de la porte n'a pas de signal room_finished")
 
 func _setup_area() -> void:
 	area = Area2D.new()
@@ -30,25 +30,25 @@ func _setup_area() -> void:
 	area.add_child(area_collision)
 	add_child(area)
 	area.body_entered.connect(_on_body_entered)
-	print("Door area setup complete")
+	Utils.debug_log("Door area setup complete")
 
 func open() -> void:
 	door_sprite.play("Open")
 	grid_sprite.play("Lock",true)
 	collision_shape.disabled = true
 	is_open = true
-	print("Door opened!")
+	Utils.debug_log("Door opened!")
 
 func _on_body_entered(body: Node2D) -> void:
-	print("Door collision detected with: ", body.name, ", is_open: ", is_open, ", in Player group: ", body.is_in_group("Player"))
+	Utils.debug_log("Door collision detected with: ", body.name, ", is_open: ", is_open, ", in Player group: ", body.is_in_group("Player"))
 	if is_open and body.is_in_group("Player"):
-		print("Player entering door, teleporting...")
+		Utils.debug_log("Player entering door, teleporting...")
 		var level = get_parent()
 		if level.has_method("go_to_next_level"):
 			level.go_to_next_level()
 		else:
-			print("Error: Level doesn't have go_to_next_level method!")
+			push_error("Le level de la porte n'a pas de méthode go_to_next_level")
 
 func _on_room_finished() -> void:
-	print("Room finished signal received by door")
+	Utils.debug_log("Room finished signal received by door")
 	open()

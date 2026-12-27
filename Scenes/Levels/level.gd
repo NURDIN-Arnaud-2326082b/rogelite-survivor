@@ -108,7 +108,7 @@ func set_cell_data(cell: Vector2, distance: int, order: int, total: int) -> void
 	distance_from_entry = distance
 	level_order = order
 	total_levels = total
-	print("Level #", order, "/", total, " - Distance: ", distance)
+	Utils.debug_log("Level #", order, "/", total, " - Distance: ", distance)
 
 func set_navigation(prev, next, order: int) -> void:
 	previous_level = prev
@@ -126,7 +126,7 @@ func go_to_next_level():
 		# Porte de la dernière salle franchie : victoire
 		if not _is_teleporting:
 			_is_teleporting = true
-			print("Dungeon cleared!")
+			Utils.debug_log("Dungeon cleared!")
 			EVENTS.emit_signal("player_won")
 		return
 	_request_teleport(next_level)
@@ -142,7 +142,7 @@ func _request_teleport(target_level: Node2D) -> void:
 	if target_level == null or _is_teleporting:
 		return
 	_is_teleporting = true
-	print("Teleporting to level: ", target_level.level_order)
+	Utils.debug_log("Teleporting to level: ", target_level.level_order)
 	# Fondu au noir (jeu en pause), puis téléportation ; le retour à l'image
 	# est déclenché par EVENTS.change_level (voir Autoload/ScreenTransition.gd)
 	await TRANSITION.fade_out()
@@ -158,7 +158,7 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 			break
 	
 	if player == null:
-		print("Warning: No player found in current level!")
+		push_warning("Aucun joueur trouvé dans le level actuel")
 		TRANSITION.fade_in()  # Ne pas laisser l'écran noir / le jeu en pause
 		return
 	
@@ -174,7 +174,7 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 	player.position = target_level.get_center_position()
 	player.set_camera_limits(target_level.get_camera_area())
 	
-	print("Player teleported to level ", target_level.level_order)
+	Utils.debug_log("Player teleported to level ", target_level.level_order)
 	EVENTS.emit_signal("change_level", target_level)
 
 func _ready() -> void:
@@ -188,7 +188,7 @@ func _count_enemies() -> void:
 	for child in get_children():
 		if child is ENEMY_SCRIPT:
 			count += 1
-	print("Level ", level_order, " has ", count, " enemies")
+	Utils.debug_log("Level ", level_order, " has ", count, " enemies")
 	
 func _on_actor_died(actor: Actor) -> void:
 	if not (actor is ENEMY_SCRIPT):
@@ -198,7 +198,7 @@ func _on_actor_died(actor: Actor) -> void:
 	if not is_ancestor_of(actor):
 		return
 	
-	print("Enemy died in level ", level_order)
+	Utils.debug_log("Enemy died in level ", level_order)
 	check_room_finished()
 
 # Ouvre la room (signal room_finished) s'il ne reste plus aucun ennemi vivant.
@@ -214,11 +214,11 @@ func check_room_finished() -> void:
 				and child.current_state != Actor.STATE.DEAD:
 			enemies_count += 1
 
-	print("Enemies remaining in level ", level_order, ": ", enemies_count)
+	Utils.debug_log("Enemies remaining in level ", level_order, ": ", enemies_count)
 
 	# Si plus aucun ennemi vivant dans ce level, la room est terminée
 	if enemies_count == 0 and not is_room_finished:
 		is_room_finished = true
-		print("Room ", level_order, " finished! All enemies defeated.")
+		Utils.debug_log("Room ", level_order, " finished! All enemies defeated.")
 		room_finished.emit()  # Signal local du level
 		EVENTS.emit_signal("room_finished")  # Signal global pour autres systèmes si besoin

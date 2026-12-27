@@ -25,7 +25,7 @@ func _ready() -> void:
 	for child in object.get_children():
 		if child is Area2D:
 			child.body_entered.connect(on_body_entered)
-			print("CollectableBehavior connected to Area2D")
+			Utils.debug_log("CollectableBehavior connected to Area2D")
 			break
 
 func _physics_process(delta: float) -> void:
@@ -56,16 +56,16 @@ func on_body_entered(body: Node2D) -> void:
 	# Seul le joueur ramasse les objets (pas les ennemis, les pots, les murs...)
 	if not body.is_in_group("Player"):
 		return
-	print("Body entered collectable: ", body.name)
+	Utils.debug_log("Body entered collectable: ", body.name)
 	if spawn_timer > 0:
-		print("Still in spawn delay, ignoring")
+		Utils.debug_log("Still in spawn delay, ignoring")
 		return
 	if current_state != CollectableState.IDLE:
-		print("Already collecting, ignoring")
+		Utils.debug_log("Already collecting, ignoring")
 		return
 	current_state = CollectableState.FOLLOWING
 	target = body
-	print("Started following target")
+	Utils.debug_log("Started following target")
 
 func _collect() -> void:
 	current_state = CollectableState.COLLECTED
