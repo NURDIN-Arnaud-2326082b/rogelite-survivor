@@ -13,7 +13,7 @@ enum CELL_TYPE {
 @export var entry_tile_id := Vector2i(0, 0)
 @export var exit_tile_source := 2
 @export var exit_tile_id := Vector2i(0, 0)
-@export var level_scene : PackedScene  # La scène level à instancier
+@export var environments : Array[EnvironmentData] = []  # Un environnement est tiré au hasard à chaque partie
 @export var player_scene : PackedScene  # La scène du player
 @export var enemy_scenes : Array[PackedScene] = []  # Les scènes d'ennemis à spawner, du plus simple au plus dangereux
 @export var min_enemies_per_level := 1  # Nombre minimum d'ennemis par level
@@ -40,6 +40,7 @@ var _dist_from_exit : Dictionary = {}   # Vector2i -> int
 var _cell_distances : Dictionary = {}   # Vector2i -> CellDistance
 var _level_by_cell : Dictionary = {}    # Vector2i -> level
 
+var environment : EnvironmentData  # Environnement de la partie en cours
 var entry_cell : Vector2
 var exit_cell : Vector2
 
@@ -65,6 +66,7 @@ func _ready() -> void:
 	control.position = tile_map.position
 	control.scale = tile_map.scale
 	_apply_dungeon_level()
+	_pick_environment()
 	_add_end_screens()
 	_generate_dungeon()
 
@@ -73,6 +75,17 @@ func _apply_dungeon_level() -> void:
 	grid_size = Vector2.ONE * GAME.get_grid_size()
 	min_path_length = GAME.get_min_path_length()
 	Utils.debug_log("Dungeon level ", GAME.dungeon_level, ": grid ", grid_size, ", min path ", min_path_length)
+
+# Tire l'environnement de la partie, différent de celui de la partie précédente
+func _pick_environment() -> void:
+	var choices := environments.filter(func(env): return env.environment_name != GAME.last_environment)
+	if choices.is_empty():
+		choices = environments
+	if choices.is_empty():
+		return
+	environment = choices.pick_random()
+	GAME.last_environment = environment.environment_name
+	Utils.debug_log("Environment: ", environment.environment_name)
 
 # Écrans de fin de partie (recommencer / menu principal)
 func _add_end_screens() -> void:
@@ -282,7 +295,7 @@ func _display_djikstra_map() -> void:
 # --- Levels -----------------------------------------------------------------
 
 func _generate_levels() -> void:
-	if level_scene == null:
+	if environment == null or environment.level_scenes.is_empty():
 		push_warning("No level scene assigned!")
 		return
 
@@ -294,7 +307,7 @@ func _generate_levels() -> void:
 
 	for i in range(djikstra_map.size()):
 		var cell_distance : CellDistance = djikstra_map[i]
-		var level_instance = level_scene.instantiate()
+		var level_instance = _pick_level_scene(cell_distance.cell).instantiate()
 		level_instance.name = "Level_%d_%d" % [int(cell_distance.cell.x), int(cell_distance.cell.y)]
 		level_instance.position = cell_distance.cell * level_spacing
 
@@ -354,6 +367,15 @@ func _generate_levels() -> void:
 			level.check_room_finished()
 
 	Utils.debug_log("Created ", level_instances.size(), " level instances, main path: ", get_main_path())
+
+# Salle au hasard dans l'environnement, différente des salles voisines déjà placées
+func _pick_level_scene(cell: Vector2) -> PackedScene:
+	var choices := environment.level_scenes.duplicate()
+	for neighbor_cell in get_neighbor_cells(cell):
+		var neighbor = get_level_at(neighbor_cell)
+		if neighbor and choices.size() > 1:
+			choices = choices.filter(func(scene): return scene.resource_path != neighbor.scene_file_path)
+	return choices.pick_random()
 
 func _spawn_player() -> void:
 	if player_scene == null:

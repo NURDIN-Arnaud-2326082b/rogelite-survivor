@@ -1,0 +1,79 @@
+[gd_scene load_steps=4 format=4 uid="uid://dikklx6h3litr"]
+
+[ext_resource type="PackedScene" uid="uid://30h35h7kdd01" path="res://Scenes/level.tscn" id="1_level"]
+[ext_resource type="PackedScene" path="res://Scenes/objects/Decors/Dungeon/barrel.tscn" id="3_barrel"]
+[ext_resource type="PackedScene" path="res://Scenes/objects/Decors/Dungeon/column.tscn" id="4_column"]
+
+[node name="Level" instance=ExtResource("1_level")]
+
+[node name="Décors" parent="." index="1"]
+tile_map_data = PackedByteArray("AAAMAAYAAAAMAA4AAAA0AAYAAAAMAA4AAAAiAAoAAAAOAA4AAAAkAAwAAAAOAA4AAAAIAA4AAAAMAA4AAAAOABAAAAAQAA4AAAAqABAAAAAQAA4AAAAkABIAAAAMAA4AAAAqABIAAAAQAA4AAAAWABYAAAAMAA4AAAAgABYAAAAQAA4AAAA8ABYAAAAQAA4AAAAKABgAAAAMAA4AAAAUABgAAAAQAA4AAAAkABgAAAAQAA4AAAAUABoAAAAMAA4AAAAkABoAAAAQAA4AAAA2ABoAAAAOAA4AAABCABoAAAAQAA4AAAASABwAAAAQAA4AAAAeABwAAAAQAA4AAAAQAB4AAAAQAA4AAAAyAB4AAAAQAA4AAAAoACAAAAAQAA4AAAA6ACAAAAAOAA4AAABAACAAAAAQAA4AAAA=")
+
+[node name="Barrel" parent="Obstacles" index="0" instance=ExtResource("3_barrel")]
+position = Vector2(110, 112)
+
+[node name="Barrel2" parent="Obstacles" index="1" instance=ExtResource("3_barrel")]
+position = Vector2(142, 110)
+
+[node name="Barrel3" parent="Obstacles" index="2" instance=ExtResource("3_barrel")]
+position = Vector2(112, 138)
+
+[node name="Barrel4" parent="Obstacles" index="3" instance=ExtResource("3_barrel")]
+position = Vector2(1056, 112)
+
+[node name="Barrel5" parent="Obstacles" index="4" instance=ExtResource("3_barrel")]
+position = Vector2(1024, 110)
+
+[node name="Barrel6" parent="Obstacles" index="5" instance=ExtResource("3_barrel")]
+position = Vector2(1056, 138)
+
+[node name="Barrel7" parent="Obstacles" index="6" instance=ExtResource("3_barrel")]
+position = Vector2(110, 522)
+
+[node name="Barrel8" parent="Obstacles" index="7" instance=ExtResource("3_barrel")]
+position = Vector2(142, 526)
+
+[node name="Barrel9" parent="Obstacles" index="8" instance=ExtResource("3_barrel")]
+position = Vector2(1056, 524)
+
+[node name="Barrel10" parent="Obstacles" index="9" instance=ExtResource("3_barrel")]
+position = Vector2(1026, 526)
+
+[node name="Barrel11" parent="Obstacles" index="10" instance=ExtResource("3_barrel")]
+position = Vector2(1056, 496)
+
+[node name="Barrel12" parent="Obstacles" index="11" instance=ExtResource("3_barrel")]
+position = Vector2(318, 330)
+
+[node name="Barrel13" parent="Obstacles" index="12" instance=ExtResource("3_barrel")]
+position = Vector2(350, 338)
+
+[node name="Barrel14" parent="Obstacles" index="13" instance=ExtResource("3_barrel")]
+position = Vector2(334, 308)
+
+[node name="Barrel15" parent="Obstacles" index="14" instance=ExtResource("3_barrel")]
+position = Vector2(838, 330)
+
+[node name="Barrel16" parent="Obstacles" index="15" instance=ExtResource("3_barrel")]
+position = Vector2(870, 322)
+
+[node name="Barrel17" parent="Obstacles" index="16" instance=ExtResource("3_barrel")]
+position = Vector2(852, 300)
+
+[node name="Barrel18" parent="Obstacles" index="17" instance=ExtResource("3_barrel")]
+position = Vector2(430, 112)
+
+[node name="Barrel19" parent="Obstacles" index="18" instance=ExtResource("3_barrel")]
+position = Vector2(802, 112)
+
+[node name="Column" parent="Obstacles" index="19" instance=ExtResource("4_column")]
+position = Vector2(232, 220)
+
+[node name="Column2" parent="Obstacles" index="20" instance=ExtResource("4_column")]
+position = Vector2(936, 220)
+
+[node name="Column3" parent="Obstacles" index="21" instance=ExtResource("4_column")]
+position = Vector2(232, 432)
+
+[node name="Column4" parent="Obstacles" index="22" instance=ExtResource("4_column")]
+position = Vector2(936, 432)

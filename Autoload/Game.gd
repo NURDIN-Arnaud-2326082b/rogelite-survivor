@@ -44,6 +44,7 @@ var nb_coins: int = 0           # Pièces de la partie en cours
 var bank_coins: int = 0         # Pièces conservées entre les parties
 var upgrade_levels := {}        # id -> niveau acheté
 var last_run_coins := 0         # Bilan de la dernière partie (écran de fin)
+var last_environment := ""      # Environnement de la dernière partie (pour ne pas retomber dessus)
 var _run_banked := false
 var _is_changing_scene := false
 

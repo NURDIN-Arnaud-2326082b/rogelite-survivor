@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=4 uid="uid://nilxqp27eg4m"]
+
+[ext_resource type="PackedScene" uid="uid://30h35h7kdd01" path="res://Scenes/level.tscn" id="1_level"]
+[ext_resource type="PackedScene" path="res://Scenes/objects/Decors/Dungeon/rubble.tscn" id="3_rubble"]
+[ext_resource type="PackedScene" path="res://Scenes/objects/Decors/Dungeon/column.tscn" id="4_column"]
+
+[node name="Level" instance=ExtResource("1_level")]
+
+[node name="Décors" parent="." index="1"]
+tile_map_data = PackedByteArray("AAAKAAYAAAAQAA4AAAASAAYAAAAOAA4AAAAOAAgAAAAMAA4AAAA6AAgAAAAOAA4AAAAiAAoAAAAMAA4AAAAmAAwAAAAMAA4AAAAQAA4AAAAOAA4AAAAUAA4AAAAMAA4AAAAYAA4AAAAMAA4AAAAcAA4AAAAMAA4AAAAsAA4AAAAQAA4AAAAuAA4AAAAQAA4AAAAyAA4AAAAQAA4AAAA4AA4AAAAMAA4AAAA6AA4AAAAMAA4AAABAAA4AAAAQAA4AAAAGABIAAAAQAA4AAAASABIAAAAQAA4AAAA0ABIAAAAQAA4AAAAUABQAAAAOAA4AAAAUABYAAAAQAA4AAAAaABoAAAAQAA4AAAAKACAAAAAQAA4AAAAuACAAAAAOAA4AAAA=")
+
+[node name="Rubble" parent="Obstacles" index="0" instance=ExtResource("3_rubble")]
+position = Vector2(236, 196)
+
+[node name="Rubble2" parent="Obstacles" index="1" instance=ExtResource("3_rubble")]
+position = Vector2(416, 446)
+
+[node name="Rubble3" parent="Obstacles" index="2" instance=ExtResource("3_rubble")]
+position = Vector2(812, 178)
+
+[node name="Rubble4" parent="Obstacles" index="3" instance=ExtResource("3_rubble")]
+position = Vector2(946, 420)
+
+[node name="Rubble5" parent="Obstacles" index="4" instance=ExtResource("3_rubble")]
+position = Vector2(700, 484)
+
+[node name="Rubble6" parent="Obstacles" index="5" instance=ExtResource("3_rubble")]
+position = Vector2(150, 372)
+
+[node name="Column" parent="Obstacles" index="6" instance=ExtResource("4_column")]
+position = Vector2(290, 420)
+
+[node name="Column2" parent="Obstacles" index="7" instance=ExtResource("4_column")]
+position = Vector2(420, 206)
+
+[node name="Column3" parent="Obstacles" index="8" instance=ExtResource("4_column")]
+position = Vector2(936, 220)
+
+[node name="Column4" parent="Obstacles" index="9" instance=ExtResource("4_column")]
+position = Vector2(790, 372)
