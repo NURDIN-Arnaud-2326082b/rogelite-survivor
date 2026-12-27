@@ -38,11 +38,8 @@ func _ready() -> void:
 func _build_main_page() -> Control:
 	var box := _new_page()
 
-	var title := _make_label(ProjectSettings.get_setting("application/config/name", "Rogelite-survivor"), 40, GOLD)
-	title.add_theme_color_override("font_shadow_color", Color.BLACK)
-	title.add_theme_constant_override("shadow_offset_x", 3)
-	title.add_theme_constant_override("shadow_offset_y", 3)
-	box.add_child(title)
+	box.add_child(_make_title("KEVIN", 56))
+	box.add_child(_make_title("MUST SAVE THE PRINCESS", 26))
 
 	box.add_child(_make_bank_label())
 	box.add_child(_make_label("Difficulté %d" % GAME.dungeon_level, 14, Color(0.93, 0.86, 0.75)))
@@ -148,6 +145,13 @@ func _make_label(text: String, font_size: int, color: Color, align := HORIZONTAL
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	return label
+
+func _make_title(text: String, font_size: int) -> Label:
+	var title := _make_label(text, font_size, GOLD)
+	title.add_theme_color_override("font_shadow_color", Color.BLACK)
+	title.add_theme_constant_override("shadow_offset_x", 3)
+	title.add_theme_constant_override("shadow_offset_y", 3)
+	return title
 
 func _make_button(text: String, callback: Callable) -> Button:
 	var button := Button.new()
