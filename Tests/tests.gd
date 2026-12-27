@@ -30,6 +30,12 @@ func _ready() -> void:
 	await _test_necromancer_minions()
 	await _test_killed_while_attacking()
 	await _test_camera_limits()
+	await _test_obstacle()
+	var generator = load(GAME.GAME_SCENE).instantiate()
+	var environments : Array = generator.environments
+	generator.free()
+	for environment in environments:
+		await _test_environment(environment)
 	await _test_dungeon()
 
 	print("\n%d tests réussis, %d échoués" % [nb_success, nb_failed])
@@ -50,11 +56,11 @@ func _wait_frames(count: int) -> void:
 		await get_tree().physics_frame
 
 # Nouvelle salle vide avec le joueur au centre
-func _new_room() -> void:
+func _new_room(level_scene := LEVEL_SCENE) -> void:
 	if level:
 		level.queue_free()
 		await _wait_frames(2)
-	level = LEVEL_SCENE.instantiate()
+	level = level_scene.instantiate()
 	add_child(level)
 	await _wait_frames(3)
 	player = PLAYER_SCENE.instantiate()
@@ -202,7 +208,7 @@ func _test_killed_while_attacking() -> void:
 	await _wait_frames(60)
 	_check("un archer tué en pleine attaque ne tire plus", frames < 300 and player.get_hp() == hp)
 
-# --- Caméra et donjon -------------------------------------------------------------
+# --- Caméra, environnements et donjon ---------------------------------------------
 
 func _test_camera_limits() -> void:
 	await _new_room()
@@ -218,6 +224,40 @@ func _test_camera_limits() -> void:
 		success = success and area.grow(1.0).encloses(view)
 	_check("la caméra ne montre jamais le vide", success)
 
+# Squelette et joueur de part et d'autre d'une table : il doit en faire le tour, pas pousser dedans
+func _test_obstacle() -> void:
+	await _new_room(load("res://Scenes/Levels/Castle/castle_banquet.tscn"))
+	player.set_physics_process(false)
+	var table : Node2D = level.get_node("Obstacles").get_child(0)
+	player.position = table.position + Vector2(0, 50)
+	var skeleton := await _add_enemy("Skeleton", Vector2(0, -100))
+	skeleton.target = player
+	var frames := 0
+	while skeleton.position.distance_to(player.position) > 45.0 and frames < 300:
+		await _wait_frames(1)
+		frames += 1
+	_check("un ennemi contourne une table pour rejoindre le joueur", frames < 300)
+
+# Dans chaque salle, un squelette placé dans chaque coin doit réussir à rejoindre le joueur
+func _test_environment(environment: EnvironmentData) -> void:
+	for level_scene in environment.level_scenes:
+		await _new_room(level_scene)
+		player.set_physics_process(false)
+		var area : Rect2 = level.get_play_area().grow(-60.0)
+		var enemies := []
+		for corner in [area.position, area.end, Vector2(area.position.x, area.end.y), Vector2(area.end.x, area.position.y)]:
+			var enemy := await _add_enemy("Skeleton", corner - player.position)
+			enemy.target = player
+			enemies.append(enemy)
+		var frames := 0
+		while not enemies.is_empty() and frames < 900:
+			await _wait_frames(1)
+			frames += 1
+			enemies = enemies.filter(func(enemy): return is_instance_valid(enemy) \
+					and enemy.position.distance_to(player.position) > 80.0)
+		var room_name := level_scene.resource_path.get_file().get_basename()
+		_check("%s : les ennemis rejoignent le joueur dans %s" % [environment.environment_name, room_name], enemies.is_empty())
+
 func _test_dungeon() -> void:
 	level.queue_free()
 	level = null
@@ -226,6 +266,12 @@ func _test_dungeon() -> void:
 	var dungeon = load(GAME.GAME_SCENE).instantiate()
 	add_child(dungeon)
 	await _wait_frames(30)
+	var always_different := true
+	for i in range(20):
+		var previous : EnvironmentData = dungeon.environment
+		dungeon._pick_environment()
+		always_different = always_different and dungeon.environment != previous
+	_check("l'environnement change à chaque partie", always_different)
 	_check("la sortie est assez loin de l'entrée", dungeon.get_distance_to_entry(dungeon.exit_cell) >= GAME.get_min_path_length())
 
 	var first_room_ok := true
