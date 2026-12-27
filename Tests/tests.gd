@@ -256,21 +256,28 @@ func _test_environment(environment: EnvironmentData) -> void:
 		var room_name := level.scene_file_path.get_file().get_basename()
 		_check("%s : les ennemis rejoignent le joueur dans %s" % [environment.environment_name, room_name], enemies.is_empty())
 
-# Sans passer par finish_environment(), qui verse les pièces dans la vraie sauvegarde
+# Une partie traverse tous les biomes débloqués, puis en débloque un de plus.
+# Sans passer par finish_environment(), qui verse les pièces dans la vraie sauvegarde.
 func _test_environment_order() -> void:
-	var last : int = GAME.ENVIRONMENTS.size() - 1
-	var in_order := true
+	var saved_unlocked := GAME.unlocked_environments
+	var saved_level := GAME.dungeon_level
+	GAME.dungeon_level = 1
+	GAME.unlocked_environments = 1
+	var run_lengths := []
 	var harder := true
-	for index in range(last):
-		GAME.current_environment = index
-		var enemy_hp := GAME.get_enemy_max_health(10, 0)
-		in_order = in_order and GAME.has_next_environment()
-		GAME.current_environment = index + 1
-		harder = harder and GAME.get_enemy_max_health(10, 0) > enemy_hp
-	in_order = in_order and not GAME.has_next_environment()
-	GAME.current_environment = 0
-	_check("les biomes s'enchaînent et le dernier mène à la victoire", in_order)
+	for run in range(GAME.ENVIRONMENTS.size() + 1):
+		GAME.current_environment = 0
+		while GAME.has_next_environment():
+			var enemy_hp := GAME.get_enemy_max_health(10, 0)
+			GAME.current_environment += 1
+			harder = harder and GAME.get_enemy_max_health(10, 0) > enemy_hp
+		run_lengths.append(GAME.current_environment + 1)
+		GAME.unlock_next_environment()
+	_check("chaque partie va un biome plus loin que la précédente", run_lengths == [1, 2, 3, 4, 4])
 	_check("chaque biome est plus dur que le précédent", harder)
+	GAME.current_environment = 0
+	GAME.unlocked_environments = saved_unlocked
+	GAME.dungeon_level = saved_level
 
 func _test_dungeon() -> void:
 	level.queue_free()

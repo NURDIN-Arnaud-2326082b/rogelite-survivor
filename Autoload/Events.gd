@@ -19,4 +19,5 @@ signal boss_fight_started(boss: Boss)
 signal boss_hp_changed(new_hp: int)
 signal boss_defeated(boss: Boss)
 signal player_died()  # Le joueur est mort (animation de mort terminée)
-signal player_won()  # Le joueur a franchi la porte de la dernière salle du dernier biome
+signal environment_unlocked()  # Fin de la partie : le boss du dernier biome débloqué est vaincu
+signal player_won()  # Fin de la partie : le dernier boss du jeu est vaincu, la princesse est sauvée

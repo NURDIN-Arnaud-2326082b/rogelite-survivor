@@ -86,7 +86,9 @@ func _add_end_screens() -> void:
 	# (GAME est un autoload, il est connecté aux signaux avant ces écrans)
 	add_child(end_screen_script.new("VOUS ÊTES MORT", Color(0.85, 0.15, 0.15),
 			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true, GAME.get_run_summary))
-	add_child(end_screen_script.new("VICTOIRE !", Color(0.95, 0.85, 0.35),
+	add_child(end_screen_script.new("LE TEMPS REMONTE !", Color(0.73, 0.55, 0.88),
+			Color(0.05, 0.02, 0.09, 0.8), EVENTS.environment_unlocked, false, GAME.get_unlock_summary))
+	add_child(end_screen_script.new("PRINCESSE SAUVÉE !", Color(0.95, 0.85, 0.35),
 			Color(0.02, 0.02, 0.06, 0.8), EVENTS.player_won, false, GAME.get_victory_summary))
 
 func _generate_dungeon() -> void:

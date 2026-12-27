@@ -42,7 +42,8 @@ func _build_main_page() -> Control:
 	box.add_child(_make_title("MUST SAVE THE PRINCESS", 26))
 
 	box.add_child(_make_bank_label())
-	box.add_child(_make_label("Difficulté %d" % GAME.dungeon_level, 14, Color(0.93, 0.86, 0.75)))
+	box.add_child(_make_label("Biomes débloqués : %d/%d   Difficulté %d" % [GAME.unlocked_environments,
+			GAME.ENVIRONMENTS.size(), GAME.dungeon_level], 14, Color(0.93, 0.86, 0.75)))
 	box.add_child(_spacer(16))
 
 	_new_game_button = _make_button("Nouvelle partie", GAME.start_new_game)
