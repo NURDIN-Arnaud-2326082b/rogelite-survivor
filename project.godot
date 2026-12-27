@@ -166,3 +166,7 @@ ui_inventory={
 "script": null
 )]
 }
+
+[rendering]
+
+textures/canvas_textures/default_texture_filter=0
