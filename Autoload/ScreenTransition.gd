@@ -74,6 +74,9 @@ func _get_level_title(level: Node2D) -> String:
 		return ""
 	if level.has_method("is_exit_level") and level.is_exit_level():
 		return "Sortie"
+	if "distance_from_entry" in level and level.distance_from_entry == 0:
+		# Première salle : on annonce le biome
+		return "%s\nSalle 1" % GAME.get_environment(GAME.current_environment).environment_name
 	if "distance_from_entry" in level:
 		return "Salle %d" % (level.distance_from_entry + 1)
 	return "Salle %d" % (level.level_order + 1)

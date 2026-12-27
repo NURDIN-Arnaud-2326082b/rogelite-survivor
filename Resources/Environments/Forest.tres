@@ -1,10 +1,8 @@
-[gd_resource type="Resource" script_class="EnvironmentData" load_steps=3 format=3 uid="uid://b04bnqgbxiekd"]
+[gd_resource type="Resource" script_class="EnvironmentData" load_steps=2 format=3 uid="uid://b04bnqgbxiekd"]
 
 [ext_resource type="Script" path="res://Scenes/Levels/EnvironmentData.gd" id="1_data"]
-[ext_resource type="Texture2D" path="res://Scenes/Sprites/Preview_Forest.png" id="2_preview"]
 
 [resource]
 script = ExtResource("1_data")
 environment_name = "Forêt"
-preview = ExtResource("2_preview")
 level_scenes = Array[String](["res://Scenes/Levels/Forest/forest_clearing.tscn", "res://Scenes/Levels/Forest/forest_stones.tscn", "res://Scenes/Levels/Forest/forest_grove.tscn", "res://Scenes/Levels/Forest/forest_crossroads.tscn"])

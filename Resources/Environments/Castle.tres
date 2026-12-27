@@ -1,10 +1,8 @@
-[gd_resource type="Resource" script_class="EnvironmentData" load_steps=3 format=3 uid="uid://cnnv6t3vmvucq"]
+[gd_resource type="Resource" script_class="EnvironmentData" load_steps=2 format=3 uid="uid://cnnv6t3vmvucq"]
 
 [ext_resource type="Script" path="res://Scenes/Levels/EnvironmentData.gd" id="1_data"]
-[ext_resource type="Texture2D" path="res://Scenes/Sprites/Preview_Castle.png" id="2_preview"]
 
 [resource]
 script = ExtResource("1_data")
 environment_name = "Château"
-preview = ExtResource("2_preview")
 level_scenes = Array[String](["res://Scenes/Levels/Castle/castle_hall.tscn", "res://Scenes/Levels/Castle/castle_banquet.tscn", "res://Scenes/Levels/Castle/castle_armory.tscn", "res://Scenes/Levels/Castle/castle_court.tscn"])

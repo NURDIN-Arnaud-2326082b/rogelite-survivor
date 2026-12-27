@@ -142,11 +142,11 @@ func is_exit_level() -> bool:
 
 func go_to_next_level():
 	if is_exit_level():
-		# Porte de la dernière salle franchie : victoire
+		# Porte de la dernière salle franchie : biome suivant ou victoire
 		if not _is_teleporting:
 			_is_teleporting = true
 			Utils.debug_log("Dungeon cleared!")
-			EVENTS.emit_signal("player_won")
+			GAME.finish_environment()
 		return
 	_request_teleport(next_level)
 

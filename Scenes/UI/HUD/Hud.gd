@@ -9,6 +9,8 @@ func _ready() -> void:
 	EVENTS.connect("character_hp_changed", Callable(self, "_on_EVENTS_character_hp_changed"))
 	EVENTS.connect("character_mp_changed", Callable(self, "_on_EVENTS_character_mp_changed"))
 	EVENTS.connect("character_max_hp_changed", Callable(self, "_on_EVENTS_character_max_hp_changed"))
+	# Pièces déjà ramassées dans les biomes précédents
+	_on_EVENTS_nb_coins_changed(GAME.get_coins())
 
 func _on_EVENTS_nb_coins_changed(new_count: int) -> void:
 	coin_counter.text = str(new_count)

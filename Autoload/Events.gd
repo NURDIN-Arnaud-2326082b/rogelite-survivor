@@ -16,4 +16,4 @@ signal character_mp_changed(new_mp: int)
 signal character_max_hp_changed(new_max_hp: int)
 signal change_level(new_level: Node2D)
 signal player_died()  # Le joueur est mort (animation de mort terminée)
-signal player_won()  # Le joueur a franchi la porte de la dernière salle  # Le joueur vient d'arriver dans un autre level
+signal player_won()  # Le joueur a franchi la porte de la dernière salle du dernier biome

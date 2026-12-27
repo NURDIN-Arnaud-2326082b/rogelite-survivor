@@ -2,10 +2,14 @@ extends Node
 
 # Autoload GAME : état de la partie en cours + progression entre les parties.
 #
+# Déroulement d'une partie : les biomes s'enchaînent dans l'ordre de ENVIRONMENTS (un donjon
+# par biome). La porte de la dernière salle mène au biome suivant, ou à la victoire après le
+# dernier. Mourir fait repartir du premier biome.
+#
 # Économie (voir aussi DungeonGenerator, chest.gd, jar.gd, Enemy.gd) :
 #  - pendant une partie, les pièces ramassées vont dans nb_coins (affiché dans le HUD)
-#  - à la fin de la partie (mort ou victoire), elles sont versées dans la banque
-#    (bank_coins), sauvegardée sur disque. La grosse récompense d'une victoire est
+#  - à la fin de chaque biome et de la partie (mort ou victoire), elles sont versées dans
+#    la banque (bank_coins), sauvegardée sur disque. La grosse récompense d'un biome est
 #    le coffre qui apparaît quand la dernière salle est vidée (DungeonGenerator).
 #  - la banque sert à acheter des améliorations permanentes dans le menu principal
 
@@ -13,7 +17,7 @@ const MAIN_MENU_SCENE := "res://Scenes/UI/main_menu.tscn"
 const GAME_SCENE := "res://Scenes/DungeonGenerator/dungeon_generator.tscn"
 const SAVE_PATH := "user://save.cfg"
 
-# Biomes du jeu, dans l'ordre de déblocage : réussir un donjon dans un biome débloque le suivant
+# Biomes traversés pendant une partie, dans l'ordre
 const ENVIRONMENTS := [
 	"res://Resources/Environments/Dungeon.tres",
 	"res://Resources/Environments/Forest.tres",
@@ -47,15 +51,13 @@ const UPGRADES := {
 	},
 }
 
-var dungeon_level: int = 1      # Niveau du donjon : +1 à chaque victoire (sauvegardé)
+var dungeon_level: int = 1      # Difficulté de départ : +1 à chaque partie terminée (sauvegardé)
 var nb_coins: int = 0           # Pièces de la partie en cours
 var bank_coins: int = 0         # Pièces conservées entre les parties
 var upgrade_levels := {}        # id -> niveau acheté
 var last_run_coins := 0         # Bilan de la dernière partie (écran de fin)
-var current_environment := 0    # Biome de la partie, choisi dans le menu (position dans ENVIRONMENTS)
-var unlocked_environments := 1  # Nombre de biomes débloqués (sauvegardé)
-var last_unlocked := ""         # Biome débloqué par la dernière victoire (écran de fin), "" si aucun
-var _run_banked := false
+var current_environment := 0    # Biome où en est la partie (position dans ENVIRONMENTS)
+var _banked_coins := 0          # Pièces de la partie déjà versées dans la banque
 var _is_changing_scene := false
 
 signal bank_changed(new_bank: int)
@@ -70,27 +72,47 @@ func _ready() -> void:
 
 # --- Changement de scène ---------------------------------------------------------
 
-# Lance une nouvelle partie : fondu au noir, remise à zéro, nouveau donjon.
+# Lance une nouvelle partie : fondu au noir, remise à zéro, donjon dans le premier biome.
 # Le DungeonGenerator termine la transition ("Salle 1") une fois le joueur placé.
 func start_new_game() -> void:
+	current_environment = 0
 	await _change_scene(GAME_SCENE)
+
+# Porte de la dernière salle franchie : biome suivant, ou victoire si c'était le dernier.
+# Le joueur garde ses pièces et ses objets, et retrouve toute sa vie.
+func finish_environment() -> void:
+	if not has_next_environment():
+		EVENTS.emit_signal("player_won")
+		return
+	_bank_run()
+	current_environment += 1
+	await _change_scene(GAME_SCENE, true)
+
+func has_next_environment() -> bool:
+	return current_environment + 1 < ENVIRONMENTS.size()
+
+func get_environment(index: int) -> EnvironmentData:
+	return load(ENVIRONMENTS[index])
 
 # Retour au menu principal (le menu termine lui-même le fondu).
 func go_to_main_menu() -> void:
 	await _change_scene(MAIN_MENU_SCENE)
 
-func _change_scene(scene_path: String) -> void:
+# keep_run : la partie continue dans la nouvelle scène (biome suivant)
+func _change_scene(scene_path: String, keep_run := false) -> void:
 	if _is_changing_scene:
 		return
 	_is_changing_scene = true
 	await TRANSITION.fade_out()
 	# Partie abandonnée en cours de route : on garde quand même ses pièces
-	if scene_path == MAIN_MENU_SCENE and nb_coins > 0 and not _run_banked:
+	if scene_path == MAIN_MENU_SCENE:
 		_bank_run()
 	# Ce qui persiste entre les scènes (autoloads) est remis à zéro
-	INVENTORY.clear()
-	reset_coins()
-	_run_banked = false
+	if not keep_run:
+		INVENTORY.clear()
+		reset_coins()
+		_banked_coins = 0
+		last_run_coins = 0
 	# La nouvelle scène a besoin que le jeu tourne (génération du donjon...)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(scene_path)
@@ -116,64 +138,40 @@ func _on_EVENTS_coin_collected() -> void:
 		amount = 2
 	set_nb_coins(nb_coins + amount)
 
-# Verse les pièces de la partie dans la banque (une seule fois par partie)
+# Verse dans la banque les pièces de la partie qui n'y sont pas encore
 # (DEATH_COIN_RATIO ne s'applique qu'à la mort : une victoire garde toujours tout)
 func _bank_run() -> void:
-	if _run_banked:
+	var coins := nb_coins - _banked_coins
+	if coins <= 0:
 		return
-	_run_banked = true
+	_banked_coins = nb_coins
 	var died := get_tree().get_nodes_in_group("Player").any(
 			func(node): return node is Actor and node.current_state == Actor.STATE.DEAD)
-	last_run_coins = int(nb_coins * (DEATH_COIN_RATIO if died else 1.0))
-	add_bank_coins(last_run_coins)
-	Utils.debug_log("Run banked: ", last_run_coins, " -> bank ", bank_coins)
+	coins = int(coins * (DEATH_COIN_RATIO if died else 1.0))
+	last_run_coins += coins
+	add_bank_coins(coins)
+	Utils.debug_log("Run banked: ", coins, " -> bank ", bank_coins)
 
 func get_run_summary() -> String:
 	return "Pièces gagnées : %d\nTotal en banque : %d" % [last_run_coins, bank_coins]
 
 func get_victory_summary() -> String:
-	var summary := get_run_summary() + "\nProchain donjon : niveau %d" % dungeon_level
-	if last_unlocked != "":
-		summary += "\n\nNouveau biome débloqué : %s !" % last_unlocked
-	return summary
+	return get_run_summary() + "\nProchaine partie : difficulté %d" % dungeon_level
 
 func _on_victory() -> void:
 	dungeon_level += 1
-	_unlock_next_environment()
 	save_game()
 
-# --- Biomes ----------------------------------------------------------------------
-
-func get_environment(index: int) -> EnvironmentData:
-	return load(ENVIRONMENTS[index])
-
-func is_environment_unlocked(index: int) -> bool:
-	return index < unlocked_environments
-
-# Un biome est terminé quand il a permis de débloquer le suivant
-func is_environment_completed(index: int) -> bool:
-	return index + 1 < unlocked_environments
-
-# Un donjon vient d'être réussi dans le biome en cours : on débloque le suivant.
-# Pour le dernier biome le compteur avance aussi : il est marqué comme terminé, et un
-# biome ajouté plus tard à la fin de la liste sera déjà débloqué.
-func _unlock_next_environment() -> void:
-	last_unlocked = ""
-	if is_environment_completed(current_environment):
-		return
-	unlocked_environments = current_environment + 2
-	if current_environment + 1 < ENVIRONMENTS.size():
-		last_unlocked = get_environment(current_environment + 1).environment_name
-
 # --- Difficulté progressive ------------------------------------------------------
-# t = niveau du donjon (1, 2, 3...), d = profondeur de la salle (distance à l'entrée).
-# Les améliorations du joueur (jusqu'à 20 PV, 4 dégâts, +32% vitesse) sont compensées
-# par le niveau du donjon ; les récompenses augmentent aussi pour garder la boutique utile.
+# t = difficulté (celle de départ + 1 par biome traversé), d = profondeur de la salle
+# (distance à l'entrée). Les améliorations du joueur (jusqu'à 20 PV, 4 dégâts, +32% vitesse)
+# sont compensées par la difficulté ; les récompenses augmentent aussi pour garder la
+# boutique utile.
 
 const MAX_SCALING_LEVEL := 10  # Au-delà, la difficulté n'augmente plus
 
 func _tier() -> int:
-	return clampi(dungeon_level, 1, MAX_SCALING_LEVEL) - 1  # 0 au premier niveau
+	return clampi(dungeon_level + current_environment, 1, MAX_SCALING_LEVEL) - 1  # 0 au début
 
 # Taille du donjon : chemin entrée -> sortie plus long, grille et walkers plus grands
 # (le walker doit être nettement plus long que le chemin voulu : l'entrée est
@@ -262,7 +260,6 @@ func save_game() -> void:
 	config.set_value("progression", "bank_coins", bank_coins)
 	config.set_value("progression", "upgrades", upgrade_levels)
 	config.set_value("progression", "dungeon_level", dungeon_level)
-	config.set_value("progression", "unlocked_environments", unlocked_environments)
 	var err := config.save(SAVE_PATH)
 	if err != OK:
 		push_error("Impossible de sauvegarder la progression (%s)" % error_string(err))
@@ -274,14 +271,11 @@ func load_game() -> void:
 	bank_coins = config.get_value("progression", "bank_coins", 0)
 	upgrade_levels = config.get_value("progression", "upgrades", {})
 	dungeon_level = config.get_value("progression", "dungeon_level", 1)
-	unlocked_environments = config.get_value("progression", "unlocked_environments", 1)
 
 # Remet toute la progression à zéro (utile pour tester l'équilibrage)
 func reset_progression() -> void:
 	bank_coins = 0
 	upgrade_levels = {}
 	dungeon_level = 1
-	unlocked_environments = 1
-	current_environment = 0
 	save_game()
 	bank_changed.emit(bank_coins)

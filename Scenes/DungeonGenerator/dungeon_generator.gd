@@ -69,7 +69,7 @@ func _ready() -> void:
 	_add_end_screens()
 	_generate_dungeon()
 
-# Biome choisi dans le menu et taille du donjon selon le niveau atteint (autoload GAME)
+# Biome où en est la partie et taille du donjon selon le niveau atteint (autoload GAME)
 func _apply_dungeon_level() -> void:
 	environment = GAME.get_environment(GAME.current_environment)
 	grid_size = Vector2.ONE * GAME.get_grid_size()
