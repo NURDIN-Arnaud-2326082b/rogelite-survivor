@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bata2wmc68u2b"]
+
+[node name="Decor" type="StaticBody2D"]
+collision_mask = 0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]

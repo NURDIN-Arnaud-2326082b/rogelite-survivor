@@ -16,21 +16,23 @@ var neighbors : Dictionary = {}  # Vector2i(direction) -> level adjacent (rempli
 
 var is_room_finished := false
 
-@export var spawn_margin := 64.0  # Distance minimale aux bords (murs) pour faire apparaître quelque chose
+@export var spawn_margin := 24.0  # Distance minimale aux bords (murs) pour faire apparaître quelque chose
 @export var spawn_check_radius := 24.0  # Rayon de place libre exigé autour d'un ennemi qui apparaît
 @export_flags_2d_physics var spawn_collision_mask := 15  # Calques considérés comme obstacles (murs, joueur, ennemis, objets)
 @export var door_clear_radius := 96.0  # Zone gardée libre devant la porte
 
 @onready var _nav_region : NavigationRegion2D = get_node_or_null("NavigationRegion2D")
 @onready var _walls : TileMapLayer = $Murs
+@onready var _obstacles : Node2D = get_node_or_null("Obstacles")  # Décors solides (colonnes, arbres, tombes...)
 
-# Zone jouable du level, en coordonnées locales, déduite du NavigationRegion2D
+# Zone jouable du level (le sol, sans les murs), en coordonnées locales, déduite du
+# contour du NavigationRegion2D
 func get_play_area() -> Rect2:
-	if _nav_region and _nav_region.navigation_polygon:
-		var verts := _nav_region.navigation_polygon.vertices
-		if verts.size() > 0:
-			var rect := Rect2(verts[0], Vector2.ZERO)
-			for v in verts:
+	if _nav_region and _nav_region.navigation_polygon and _nav_region.navigation_polygon.get_outline_count() > 0:
+		var outline := _nav_region.navigation_polygon.get_outline(0)
+		if outline.size() > 0:
+			var rect := Rect2(outline[0], Vector2.ZERO)
+			for v in outline:
 				rect = rect.expand(v)
 			rect.position += _nav_region.position
 			return rect
@@ -44,6 +46,23 @@ func get_camera_area() -> Rect2:
 
 func get_center_position() -> Vector2:
 	return get_play_area().get_center()
+
+# Retire les décors solides de la zone de navigation pour que les ennemis les contournent.
+# Fait au lancement : on peut donc déplacer ou ajouter des décors dans l'éditeur sans rien recalculer.
+func _cut_obstacles_from_navigation() -> void:
+	if _nav_region == null or _obstacles == null or _obstacles.get_child_count() == 0:
+		return
+	var source := NavigationMeshSourceGeometryData2D.new()
+	for decor in _obstacles.get_children():
+		var collision : CollisionShape2D = decor.get_node("CollisionShape2D")
+		var rect := collision.shape.get_rect()
+		rect.position += decor.position + collision.position - _nav_region.position
+		source.add_obstruction_outline(PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y),
+				rect.end, Vector2(rect.position.x, rect.end.y)]))
+	# Copie : la ressource est partagée par tous les levels qui utilisent la même scène
+	var nav_polygon : NavigationPolygon = _nav_region.navigation_polygon.duplicate()
+	NavigationServer2D.bake_from_source_geometry_data(nav_polygon, source)
+	_nav_region.navigation_polygon = nav_polygon
 
 func _is_on_navmesh(local_pos: Vector2) -> bool:
 	if _nav_region == null or _nav_region.navigation_polygon == null:
@@ -179,6 +198,7 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 
 func _ready() -> void:
 	EVENTS.connect("actor_died", Callable(self, "_on_actor_died"))
+	_cut_obstacles_from_navigation()
 	# Compter les ennemis au démarrage
 	await get_tree().process_frame
 	_count_enemies()
