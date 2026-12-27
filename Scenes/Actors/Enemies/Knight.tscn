@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" uid="uid://becnsymvybbrg" path="res://Scenes/Actors/Enemies/Skeleton.tscn" id="1_skeleton"]
+[ext_resource type="Script" path="res://Scenes/Actors/Enemies/Knight.gd" id="2_knight"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Actors/Enemies/knight_sprite_frames.tres" id="3_frames"]
+
+[node name="Knight" instance=ExtResource("1_skeleton")]
+script = ExtResource("2_knight")
+max_health = 3
+speed = 60.0
+chase_speed = 85.0
+attack_range = 36.0
+attack_cooldown = 1.8
+coin_drop_chance = 0.8
+
+[node name="Sprite2D" parent="." index="0"]
+sprite_frames = ExtResource("3_frames")
