@@ -24,7 +24,7 @@ func _ready() -> void:
 
 func _input(_event: InputEvent) -> void:
 	# Chaque level a son UI : seule celle du level actif (visible) réagit
-	if not get_parent().visible:
+	if not get_parent().visible or STORY.is_playing:
 		return
 	if _event.is_action_pressed("ui_inventory"):
 		inventory_hidden = !inventory_hidden

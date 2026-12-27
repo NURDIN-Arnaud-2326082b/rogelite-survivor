@@ -70,6 +70,7 @@ func _ready() -> void:
 	_add_end_screens()
 	add_child(BossBar.new())
 	EVENTS.change_level.connect(_on_EVENTS_change_level)
+	EVENTS.boss_defeated.connect(_on_EVENTS_boss_defeated)
 	_generate_dungeon()
 
 # Biome où en est la partie et taille du donjon selon le niveau atteint (autoload GAME)
@@ -85,7 +86,7 @@ func _add_end_screens() -> void:
 	# Le bilan est lu après que GAME a versé les pièces dans la banque
 	# (GAME est un autoload, il est connecté aux signaux avant ces écrans)
 	add_child(end_screen_script.new("VOUS ÊTES MORT", Color(0.85, 0.15, 0.15),
-			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true, GAME.get_run_summary))
+			Color(0.1, 0, 0, 0.75), EVENTS.player_died, true, GAME.get_death_summary))
 	add_child(end_screen_script.new("LE TEMPS REMONTE !", Color(0.73, 0.55, 0.88),
 			Color(0.05, 0.02, 0.09, 0.8), EVENTS.environment_unlocked, false, GAME.get_unlock_summary))
 	add_child(end_screen_script.new("PRINCESSE SAUVÉE !", Color(0.95, 0.85, 0.35),
@@ -441,11 +442,24 @@ func _spawn_boss(boss_level: Node2D, distance: int) -> void:
 	boss.position = _get_level_center(boss_level) - Vector2(0, 95)
 	boss_level.add_child(boss)
 
-# Le combat commence quand la salle du boss est affichée
+# Dialogues de l'histoire (voir Autoload/Story.gd) et début du combat, une fois la salle affichée
 func _on_EVENTS_change_level(new_level: Node2D) -> void:
 	await TRANSITION.finished
-	if boss and new_level == boss.get_parent():
+	if new_level == get_level_at(entry_cell):
+		await _play_entry_story()
+	elif boss and new_level == boss.get_parent():
+		await STORY.play_once("boss_" + environment.environment_name, environment.boss_lines)
 		boss.start_fight(get_tree().get_first_node_in_group("Player"))
+
+func _play_entry_story() -> void:
+	await STORY.play_once("intro_" + environment.environment_name, environment.intro_lines)
+	# Le Sablier a ramené Kevin au début
+	var last_beaten := GAME.get_last_beaten_environment()
+	if GAME.current_environment == 0 and last_beaten:
+		await STORY.play_once("restart_" + last_beaten.environment_name, last_beaten.restart_lines)
+
+func _on_EVENTS_boss_defeated(_boss: Boss) -> void:
+	STORY.play_once("defeated_" + environment.environment_name, environment.boss_defeated_lines)
 
 # Coffre de récompense de la dernière salle. Sa valeur grandit avec la longueur
 # du donjon (environ 32 à 43 pièces pour une sortie à 6-9 salles de l'entrée).

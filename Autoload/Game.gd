@@ -61,6 +61,7 @@ var upgrade_levels := {}        # id -> niveau acheté
 var last_run_coins := 0         # Bilan de la dernière partie (écran de fin)
 var current_environment := 0    # Biome où en est la partie (position dans ENVIRONMENTS)
 var unlocked_environments := 1  # Nombre de biomes débloqués (sauvegardé)
+var seen_dialogs := []          # Dialogues déjà vus, voir STORY.play_once (sauvegardé)
 var _banked_coins := 0          # Pièces de la partie déjà versées dans la banque
 var _is_changing_scene := false
 
@@ -88,10 +89,13 @@ func finish_environment() -> void:
 		current_environment += 1
 		await _change_scene(GAME_SCENE, true)
 		return
+	# La progression est sauvegardée avant l'histoire, au cas où le joueur quitte pendant
 	var princess_saved := not unlock_next_environment()
 	if princess_saved:
 		dungeon_level += 1
 	save_game()
+	await STORY.play(get_environment(current_environment).ending_lines)
+	await STORY.play_hourglass()
 	EVENTS.emit_signal("player_won" if princess_saved else "environment_unlocked")
 
 func has_next_environment() -> bool:
@@ -103,6 +107,12 @@ func unlock_next_environment() -> bool:
 		return false
 	unlocked_environments += 1
 	return true
+
+# Dernier biome dont le boss a mis fin à une partie (null si aucun)
+func get_last_beaten_environment() -> EnvironmentData:
+	if unlocked_environments == ENVIRONMENTS.size() and dungeon_level > 1:
+		return get_environment(ENVIRONMENTS.size() - 1)
+	return get_environment(unlocked_environments - 2) if unlocked_environments > 1 else null
 
 func get_environment(index: int) -> EnvironmentData:
 	return load(ENVIRONMENTS[index])
@@ -167,6 +177,9 @@ func _bank_run() -> void:
 
 func get_run_summary() -> String:
 	return "Pièces gagnées : %d\nTotal en banque : %d" % [last_run_coins, bank_coins]
+
+func get_death_summary() -> String:
+	return STORY.DEATH_LINES.pick_random() + "\n\n" + get_run_summary()
 
 func get_unlock_summary() -> String:
 	var environment := get_environment(unlocked_environments - 1)
@@ -274,6 +287,7 @@ func save_game() -> void:
 	config.set_value("progression", "upgrades", upgrade_levels)
 	config.set_value("progression", "dungeon_level", dungeon_level)
 	config.set_value("progression", "unlocked_environments", unlocked_environments)
+	config.set_value("progression", "seen_dialogs", seen_dialogs)
 	var err := config.save(SAVE_PATH)
 	if err != OK:
 		push_error("Impossible de sauvegarder la progression (%s)" % error_string(err))
@@ -286,6 +300,7 @@ func load_game() -> void:
 	upgrade_levels = config.get_value("progression", "upgrades", {})
 	dungeon_level = config.get_value("progression", "dungeon_level", 1)
 	unlocked_environments = config.get_value("progression", "unlocked_environments", 1)
+	seen_dialogs = config.get_value("progression", "seen_dialogs", [])
 
 # Remet toute la progression à zéro (utile pour tester l'équilibrage)
 func reset_progression() -> void:
@@ -293,5 +308,6 @@ func reset_progression() -> void:
 	upgrade_levels = {}
 	dungeon_level = 1
 	unlocked_environments = 1
+	seen_dialogs = []
 	save_game()
 	bank_changed.emit(bank_coins)

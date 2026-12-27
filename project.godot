@@ -27,6 +27,7 @@ GAME="*res://Autoload/Game.gd"
 EVENTS="*res://Autoload/Events.gd"
 INVENTORY="*res://Autoload/InventoryData.gd"
 TRANSITION="*res://Autoload/ScreenTransition.gd"
+STORY="*res://Autoload/Story.gd"
 
 [display]
 

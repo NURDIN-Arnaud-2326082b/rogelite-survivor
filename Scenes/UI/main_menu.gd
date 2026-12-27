@@ -8,6 +8,7 @@ const GOLD := Color(0.95, 0.85, 0.35)
 
 var _main_page : Control
 var _shop_page : Control
+var _characters : Control  # Kevin et la princesse, autour du titre
 var _new_game_button : Button
 var _shop_button : Button
 var _bank_labels : Array[Label] = []
@@ -22,6 +23,9 @@ func _ready() -> void:
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(background)
 
+	_characters = Control.new()
+	_characters.set_anchors_preset(Control.PRESET_CENTER)
+	add_child(_characters)
 	_main_page = _build_main_page()
 	_shop_page = _build_shop_page()
 	_show_page(_main_page)
@@ -38,6 +42,8 @@ func _ready() -> void:
 func _build_main_page() -> Control:
 	var box := _new_page()
 
+	_add_character(preload("res://Scenes/Actors/Character/character_sprites.tres"), "moveDown", Vector2(-215, -104))
+	_add_character(preload("res://Scenes/objects/Cage/princess_sprite_frames.tres"), "help", Vector2(215, -104))
 	box.add_child(_make_title("KEVIN", 56))
 	box.add_child(_make_title("MUST SAVE THE PRINCESS", 26))
 
@@ -93,6 +99,7 @@ func _build_shop_page() -> Control:
 func _show_page(page: Control, focus: Button = null) -> void:
 	_main_page.visible = page == _main_page
 	_shop_page.visible = page == _shop_page
+	_characters.visible = page == _main_page
 	if focus == null:
 		if page == _main_page:
 			focus = _new_game_button
@@ -146,6 +153,15 @@ func _make_label(text: String, font_size: int, color: Color, align := HORIZONTAL
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	return label
+
+# Personnage animé à côté du titre (offset depuis le centre de l'écran)
+func _add_character(sprite_frames: SpriteFrames, animation: String, offset: Vector2) -> void:
+	var sprite := AnimatedSprite2D.new()
+	sprite.sprite_frames = sprite_frames
+	sprite.position = offset
+	sprite.scale = Vector2(2, 2)
+	_characters.add_child(sprite)
+	sprite.play(animation)
 
 func _make_title(text: String, font_size: int) -> Label:
 	var title := _make_label(text, font_size, GOLD)
