@@ -9,9 +9,9 @@ void vertex() {
 
 void fragment() {
 	// Called for every pixel the material is visible on.
-	// COLOR contient modulate / self_modulate du nœud : on le multiplie pour garder
-	// les teintes (gobelin vert, rougeur du joueur à sa mort...)
-	vec4 current_color = texture(TEXTURE,UV) * COLOR;
+	// COLOR contient déjà la texture multipliée par modulate / self_modulate du nœud
+	// (rougeur du joueur à sa mort...) : la remultiplier assombrirait le sprite
+	vec4 current_color = COLOR;
 	if (current_color.a == 0.0){
 		discard;
 	}
