@@ -31,11 +31,9 @@ func _ready() -> void:
 	await _test_killed_while_attacking()
 	await _test_camera_limits()
 	await _test_obstacle()
-	var generator = load(GAME.GAME_SCENE).instantiate()
-	var environments : Array = generator.environments
-	generator.free()
-	for environment in environments:
-		await _test_environment(environment)
+	for index in range(GAME.ENVIRONMENTS.size()):
+		await _test_environment(GAME.get_environment(index))
+	_test_environment_unlock()
 	await _test_dungeon()
 
 	print("\n%d tests réussis, %d échoués" % [nb_success, nb_failed])
@@ -240,8 +238,8 @@ func _test_obstacle() -> void:
 
 # Dans chaque salle, un squelette placé dans chaque coin doit réussir à rejoindre le joueur
 func _test_environment(environment: EnvironmentData) -> void:
-	for level_scene in environment.level_scenes:
-		await _new_room(level_scene)
+	for level_path in environment.level_scenes:
+		await _new_room(load(level_path))
 		player.set_physics_process(false)
 		var area : Rect2 = level.get_play_area().grow(-60.0)
 		var enemies := []
@@ -255,23 +253,49 @@ func _test_environment(environment: EnvironmentData) -> void:
 			frames += 1
 			enemies = enemies.filter(func(enemy): return is_instance_valid(enemy) \
 					and enemy.position.distance_to(player.position) > 80.0)
-		var room_name := level_scene.resource_path.get_file().get_basename()
+		var room_name := level.scene_file_path.get_file().get_basename()
 		_check("%s : les ennemis rejoignent le joueur dans %s" % [environment.environment_name, room_name], enemies.is_empty())
+
+# On appelle directement la fonction de déblocage : passer par une vraie victoire
+# écrirait dans la sauvegarde
+func _test_environment_unlock() -> void:
+	var saved_unlocked := GAME.unlocked_environments
+	GAME.unlocked_environments = 1
+	_check("seul le premier biome est débloqué au début", GAME.is_environment_unlocked(0) and not GAME.is_environment_unlocked(1))
+
+	var last : int = GAME.ENVIRONMENTS.size() - 1
+	var in_order := true
+	for index in range(last):
+		GAME.current_environment = index
+		GAME._unlock_next_environment()
+		in_order = in_order and GAME.unlocked_environments == index + 2 \
+				and GAME.last_unlocked == GAME.get_environment(index + 1).environment_name
+	_check("réussir un donjon débloque seulement le biome suivant", in_order)
+
+	GAME.current_environment = 0
+	GAME._unlock_next_environment()
+	_check("refaire un ancien biome ne débloque et ne reverrouille rien", GAME.unlocked_environments == last + 1 and GAME.last_unlocked == "")
+
+	GAME.current_environment = last
+	GAME._unlock_next_environment()
+	_check("le dernier biome peut être terminé", GAME.is_environment_completed(last) and GAME.last_unlocked == "")
+
+	GAME.unlocked_environments = saved_unlocked
+	GAME.current_environment = 0
+	GAME.last_unlocked = ""
 
 func _test_dungeon() -> void:
 	level.queue_free()
 	level = null
 	var saved_level := GAME.dungeon_level
 	GAME.dungeon_level = 1
+	GAME.current_environment = 1
 	var dungeon = load(GAME.GAME_SCENE).instantiate()
 	add_child(dungeon)
 	await _wait_frames(30)
-	var always_different := true
-	for i in range(20):
-		var previous : EnvironmentData = dungeon.environment
-		dungeon._pick_environment()
-		always_different = always_different and dungeon.environment != previous
-	_check("l'environnement change à chaque partie", always_different)
+	var rooms := GAME.get_environment(1).level_scenes.map(func(path): return load(path).resource_path)
+	_check("le donjon est construit avec les salles du biome choisi", dungeon.level_instances.all(
+			func(room): return room.scene_file_path in rooms))
 	_check("la sortie est assez loin de l'entrée", dungeon.get_distance_to_entry(dungeon.exit_cell) >= GAME.get_min_path_length())
 
 	var first_room_ok := true
@@ -286,3 +310,4 @@ func _test_dungeon() -> void:
 		await _wait_frames(100)
 	_check("toutes les salles se terminent", dungeon.level_instances.all(func(room): return room.is_room_finished))
 	GAME.dungeon_level = saved_level
+	GAME.current_environment = 0

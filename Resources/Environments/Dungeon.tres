@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="EnvironmentData" load_steps=6 format=3 uid="uid://278axk7syqeh"]
+[gd_resource type="Resource" script_class="EnvironmentData" load_steps=3 format=3 uid="uid://278axk7syqeh"]
 
 [ext_resource type="Script" path="res://Scenes/Levels/EnvironmentData.gd" id="1_data"]
-[ext_resource type="PackedScene" path="res://Scenes/level.tscn" id="2_level"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Dungeon/dungeon_columns.tscn" id="3_dungeon_columns"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Dungeon/dungeon_cellar.tscn" id="4_dungeon_cellar"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Dungeon/dungeon_ruins.tscn" id="5_dungeon_ruins"]
+[ext_resource type="Texture2D" path="res://Scenes/Sprites/Preview_Dungeon.png" id="2_preview"]
 
 [resource]
 script = ExtResource("1_data")
 environment_name = "Donjon"
-level_scenes = Array[PackedScene]([ExtResource("2_level"), ExtResource("3_dungeon_columns"), ExtResource("4_dungeon_cellar"), ExtResource("5_dungeon_ruins")])
+preview = ExtResource("2_preview")
+level_scenes = Array[String](["res://Scenes/level.tscn", "res://Scenes/Levels/Dungeon/dungeon_columns.tscn", "res://Scenes/Levels/Dungeon/dungeon_cellar.tscn", "res://Scenes/Levels/Dungeon/dungeon_ruins.tscn"])

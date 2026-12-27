@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="EnvironmentData" load_steps=6 format=3 uid="uid://df5ap2jumox4i"]
+[gd_resource type="Resource" script_class="EnvironmentData" load_steps=3 format=3 uid="uid://df5ap2jumox4i"]
 
 [ext_resource type="Script" path="res://Scenes/Levels/EnvironmentData.gd" id="1_data"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Crypt/crypt_tombs.tscn" id="2_crypt_tombs"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Crypt/crypt_cemetery.tscn" id="3_crypt_cemetery"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Crypt/crypt_ritual.tscn" id="4_crypt_ritual"]
-[ext_resource type="PackedScene" path="res://Scenes/Levels/Crypt/crypt_ossuary.tscn" id="5_crypt_ossuary"]
+[ext_resource type="Texture2D" path="res://Scenes/Sprites/Preview_Crypt.png" id="2_preview"]
 
 [resource]
 script = ExtResource("1_data")
 environment_name = "Catacombes"
-level_scenes = Array[PackedScene]([ExtResource("2_crypt_tombs"), ExtResource("3_crypt_cemetery"), ExtResource("4_crypt_ritual"), ExtResource("5_crypt_ossuary")])
+preview = ExtResource("2_preview")
+level_scenes = Array[String](["res://Scenes/Levels/Crypt/crypt_tombs.tscn", "res://Scenes/Levels/Crypt/crypt_cemetery.tscn", "res://Scenes/Levels/Crypt/crypt_ritual.tscn", "res://Scenes/Levels/Crypt/crypt_ossuary.tscn"])

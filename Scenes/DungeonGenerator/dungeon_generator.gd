@@ -13,7 +13,6 @@ enum CELL_TYPE {
 @export var entry_tile_id := Vector2i(0, 0)
 @export var exit_tile_source := 2
 @export var exit_tile_id := Vector2i(0, 0)
-@export var environments : Array[EnvironmentData] = []  # Un environnement est tiré au hasard à chaque partie
 @export var player_scene : PackedScene  # La scène du player
 @export var enemy_scenes : Array[PackedScene] = []  # Les scènes d'ennemis à spawner, du plus simple au plus dangereux
 @export var min_enemies_per_level := 1  # Nombre minimum d'ennemis par level
@@ -41,6 +40,7 @@ var _cell_distances : Dictionary = {}   # Vector2i -> CellDistance
 var _level_by_cell : Dictionary = {}    # Vector2i -> level
 
 var environment : EnvironmentData  # Environnement de la partie en cours
+var level_scenes : Array = []  # Array[PackedScene], les salles de cet environnement
 var entry_cell : Vector2
 var exit_cell : Vector2
 
@@ -66,26 +66,15 @@ func _ready() -> void:
 	control.position = tile_map.position
 	control.scale = tile_map.scale
 	_apply_dungeon_level()
-	_pick_environment()
 	_add_end_screens()
 	_generate_dungeon()
 
-# Taille du donjon selon le niveau atteint (autoload GAME)
+# Biome choisi dans le menu et taille du donjon selon le niveau atteint (autoload GAME)
 func _apply_dungeon_level() -> void:
+	environment = GAME.get_environment(GAME.current_environment)
 	grid_size = Vector2.ONE * GAME.get_grid_size()
 	min_path_length = GAME.get_min_path_length()
-	Utils.debug_log("Dungeon level ", GAME.dungeon_level, ": grid ", grid_size, ", min path ", min_path_length)
-
-# Tire l'environnement de la partie, différent de celui de la partie précédente
-func _pick_environment() -> void:
-	var choices := environments.filter(func(env): return env.environment_name != GAME.last_environment)
-	if choices.is_empty():
-		choices = environments
-	if choices.is_empty():
-		return
-	environment = choices.pick_random()
-	GAME.last_environment = environment.environment_name
-	Utils.debug_log("Environment: ", environment.environment_name)
+	Utils.debug_log("Dungeon level ", GAME.dungeon_level, " (", environment.environment_name, "): grid ", grid_size, ", min path ", min_path_length)
 
 # Écrans de fin de partie (recommencer / menu principal)
 func _add_end_screens() -> void:
@@ -295,7 +284,8 @@ func _display_djikstra_map() -> void:
 # --- Levels -----------------------------------------------------------------
 
 func _generate_levels() -> void:
-	if environment == null or environment.level_scenes.is_empty():
+	level_scenes = environment.level_scenes.map(func(path): return load(path))
+	if level_scenes.is_empty():
 		push_warning("No level scene assigned!")
 		return
 
@@ -370,7 +360,7 @@ func _generate_levels() -> void:
 
 # Salle au hasard dans l'environnement, différente des salles voisines déjà placées
 func _pick_level_scene(cell: Vector2) -> PackedScene:
-	var choices := environment.level_scenes.duplicate()
+	var choices := level_scenes.duplicate()
 	for neighbor_cell in get_neighbor_cells(cell):
 		var neighbor = get_level_at(neighbor_cell)
 		if neighbor and choices.size() > 1:
