@@ -1,8 +1,7 @@
 extends Area2D
 
 # Flèche tirée par l'archer : vole tout droit jusqu'au premier obstacle.
-# Elle peut être bloquée ou parée comme une attaque au corps à corps
-# (même règle de direction que Actor._attack_effect).
+# Elle peut être bloquée ou parée comme une attaque au corps à corps (Actor.receive_hit).
 
 @export var speed := 340.0
 @export var life_time := 4.0  # Sécurité : disparaît même si elle ne touche rien
@@ -22,20 +21,7 @@ func _on_body_entered(body: Node2D) -> void:
 	if body is Enemy:
 		return
 	if body is Character:
-		_hit_character(body)
+		body.receive_hit(attack_damage, direction)
 	elif body.has_method("destroy"):
 		body.destroy()
 	queue_free()
-
-func _hit_character(character: Character) -> void:
-	# Le joueur doit bloquer dans la direction opposée à la flèche
-	var is_facing_arrow := character.facing_direction.normalized().dot(direction) < -0.5
-	if character.current_state == Actor.STATE.BLOCK and is_facing_arrow:
-		if character.parry_window_timer > 0:
-			print("Parry successful!")
-			character._on_parry_success()
-		else:
-			print("Block successful!")
-		return
-	character._hurt()
-	character._deal_damage(attack_damage)

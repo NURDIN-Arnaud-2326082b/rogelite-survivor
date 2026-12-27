@@ -29,6 +29,13 @@ enum STATE {
 	DEAD
 }
 
+# Résultat d'un coup reçu (voir receive_hit)
+enum HIT_RESULT {
+	HIT,
+	BLOCKED,
+	PARRIED
+}
+
 var current_state: STATE = STATE.IDLE
 var opacity_tween: Tween
 var has_attacked: bool = false
@@ -65,6 +72,23 @@ func _update_attack_hitbox_position() -> void:
 	var angle = facing_direction.angle()
 	hitbox.set_rotation_degrees(rad_to_deg(angle) - 90)
 
+# Reçoit un coup : paré, bloqué ou encaissé. Règle commune au corps à corps et aux projectiles.
+# direction : sens du coup, de l'attaquant vers cet acteur (normalisé)
+func receive_hit(damage: int, direction: Vector2) -> HIT_RESULT:
+	# Pour bloquer, il faut faire face au coup (produit scalaire proche de -1)
+	var is_facing_hit := facing_direction.normalized().dot(direction) < -0.5
+	if current_state == STATE.BLOCK and is_facing_hit:
+		if parry_window_timer > 0:
+			print("Parry successful!")
+			_on_parry_success()
+			return HIT_RESULT.PARRIED
+		print("Block successful!")
+		_on_block_success()
+		return HIT_RESULT.BLOCKED
+	_hurt()
+	_deal_damage(damage)
+	return HIT_RESULT.HIT
+
 func _attack_effect() -> void:
 	if has_attacked:
 		return
@@ -73,43 +97,10 @@ func _attack_effect() -> void:
 	for body in bodies_array:
 		if body == self:
 			continue
-		if body.has_method("_deal_damage"):
-			var is_blocking = body.current_state == STATE.BLOCK if "current_state" in body else false
-			var is_in_parry_window = body.parry_window_timer > 0 if "parry_window_timer" in body else false
-			var block_successful = false
-			var parry_successful = false
-			
-			# Vérifier si c'est un parry (dans la fenêtre de temps)
-			if is_in_parry_window and is_blocking and "facing_direction" in body:
-				var defender_facing = body.facing_direction.normalized()
-				var attacker_facing = facing_direction.normalized()
-				if defender_facing.dot(attacker_facing) < -0.5:
-					parry_successful = true
-					print("Parry successful!")
-					if body.has_method("_on_parry_success"):
-						body._on_parry_success()
-					# Stunner l'attaquant
-					_get_stunned(2.0)
-					return
-			if parry_successful:
-				continue
-			# Vérifier si le blocage est dans la bonne direction
-			if is_blocking and "facing_direction" in body:
-				# Le défenseur doit bloquer dans la direction opposée à l'attaque
-				var defender_facing = body.facing_direction.normalized()
-				var attacker_facing = facing_direction.normalized()
-				# Les directions doivent être opposées (produit scalaire proche de -1)
-				if defender_facing.dot(attacker_facing) < -0.5:
-					block_successful = true
-					print("Block successful!")
-					if body.has_method("_on_block_success"):
-						body._on_block_success()
-			
-			# Appliquer les dégâts seulement si le blocage a échoué
-			if not block_successful:
-				if body.has_method("_hurt"):
-					body._hurt()
-				body._deal_damage(attack_damage)
+		if body is Actor and body.receive_hit(attack_damage, facing_direction.normalized()) == HIT_RESULT.PARRIED:
+			# Paré : l'attaquant est étourdi
+			_get_stunned(2.0)
+			return
 		if body.has_method("destroy"):
 			body.destroy()
 		if body.has_method("interact"):
@@ -225,6 +216,13 @@ func _deal_damage(damage: int) -> void:
 
 func _start_parry_window() -> void:
 	parry_window_timer = parry_window_duration
+
+# Réaction à un coup encaissé / bloqué : à redéfinir selon l'acteur
+func _hurt() -> void:
+	pass
+
+func _on_block_success() -> void:
+	pass
 
 func _on_parry_success() -> void:
 	current_state = STATE.PARRY

@@ -2,7 +2,7 @@ extends "res://Scenes/Actors/Enemies/Enemy.gd"
 class_name Knight
 
 # Chevalier : avance bouclier levé et bloque les coups portés de face
-# (STATE.BLOCK, vérifié dans Actor._attack_effect). Il faut le frapper pendant
+# (STATE.BLOCK, vérifié dans Actor.receive_hit). Il faut le frapper pendant
 # ou juste après son attaque, le parer, ou le toucher dans le dos.
 # Les statistiques sont réglées dans Knight.tscn.
 
