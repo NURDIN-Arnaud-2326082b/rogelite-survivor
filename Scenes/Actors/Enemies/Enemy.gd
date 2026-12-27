@@ -263,6 +263,34 @@ func _hurt() -> void:
 		if dir_name != "":
 			_set_animation("hurt" + dir_name)
 
+# Fait sortir un autre ennemi du sol, autour de lui (nécromancien, roi squelette).
+# Renvoie null s'il n'y a pas de place.
+func _summon_minion(minion_scene: PackedScene) -> Enemy:
+	var pos := _find_minion_position()
+	if pos == Vector2.INF:
+		return null
+	var minion : Enemy = minion_scene.instantiate()
+	minion.position = pos
+	minion.attack_damage = attack_damage
+	minion.speed_multiplier = speed_multiplier
+	minion.coin_drop_chance = 0.0  # Sinon on pourrait récolter des pièces à l'infini
+	get_parent().add_child(minion)
+
+	# Petite apparition
+	minion.animated_sprite.scale = Vector2(1, 0)
+	var tween := minion.create_tween()
+	tween.tween_property(minion.animated_sprite, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	return minion
+
+# Place libre autour de lui, dans la zone jouable du level
+func _find_minion_position() -> Vector2:
+	var level = get_parent()
+	for attempt in range(20):
+		var pos = position + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(48.0, 80.0)
+		if level.get_play_area().grow(-level.spawn_margin).has_point(pos) and level.is_position_free(pos):
+			return pos
+	return Vector2.INF  # Aucune place libre trouvée
+
 # Mort des ennemis sans animation "dead" : il bascule sur le côté et s'efface.
 # À appeler depuis _on_death_finished.
 func _fall_and_fade(fall_time := 0.3) -> void:

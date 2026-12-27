@@ -26,30 +26,9 @@ func _attack_effect() -> void:
 	if has_attacked:
 		return
 	has_attacked = true
-	var pos := _find_minion_position()
-	if pos == Vector2.INF:
-		return
-	var minion = MINION_SCENE.instantiate()
-	minion.position = pos
-	minion.attack_damage = attack_damage
-	minion.speed_multiplier = speed_multiplier
-	minion.coin_drop_chance = 0.0  # Sinon on pourrait récolter des pièces à l'infini
-	get_parent().add_child(minion)
-	minions.append(minion)
-
-	# Petite apparition
-	minion.animated_sprite.scale = Vector2(1, 0)
-	var tween = minion.create_tween()
-	tween.tween_property(minion.animated_sprite, "scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-
-# Place libre autour de lui, dans la zone jouable du level
-func _find_minion_position() -> Vector2:
-	var level = get_parent()
-	for attempt in range(20):
-		var pos = position + Vector2.RIGHT.rotated(randf() * TAU) * randf_range(48.0, 80.0)
-		if level.get_play_area().grow(-level.spawn_margin).has_point(pos) and level.is_position_free(pos):
-			return pos
-	return Vector2.INF  # Aucune place libre trouvée
+	var minion := _summon_minion(MINION_SCENE)
+	if minion:
+		minions.append(minion)
 
 # Pas d'animation "dead" : il se dissipe comme un fantôme
 func _on_death_finished() -> void:
