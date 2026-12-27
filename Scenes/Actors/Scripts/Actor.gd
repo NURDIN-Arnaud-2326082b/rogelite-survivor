@@ -138,6 +138,8 @@ func _on_sprite_2d_animation_finished() -> void:
 		animated_sprite.frame = 0
 
 func _on_sprite_2d_frame_changed() -> void:
+	if current_state == STATE.DEAD:  # Tué en pleine attaque : l'animation continue mais ne fait plus rien
+		return
 	if "attack".is_subsequence_of(animated_sprite.get_animation()):
 		if animated_sprite.frame == 2:
 			_attack_effect()

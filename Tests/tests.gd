@@ -28,6 +28,7 @@ func _ready() -> void:
 	for enemy_name in ENEMIES:
 		await _test_enemy(enemy_name)
 	await _test_necromancer_minions()
+	await _test_killed_while_attacking()
 	await _test_camera_limits()
 	await _test_dungeon()
 
@@ -187,6 +188,19 @@ func _test_necromancer_minions() -> void:
 	_kill(necromancer)
 	await _wait_frames(90)
 	_check("la porte reste fermée tant qu'il reste des squelettes", not level.is_room_finished)
+
+func _test_killed_while_attacking() -> void:
+	await _new_room()
+	player.set_physics_process(false)
+	var hp := player.get_hp()
+	var archer := await _add_enemy("Archer", Vector2(-150, 0))
+	var frames := 0
+	while archer.current_state != Actor.STATE.ATTACK and frames < 300:
+		await _wait_frames(1)
+		frames += 1
+	_kill(archer)
+	await _wait_frames(60)
+	_check("un archer tué en pleine attaque ne tire plus", frames < 300 and player.get_hp() == hp)
 
 # --- Caméra et donjon -------------------------------------------------------------
 
