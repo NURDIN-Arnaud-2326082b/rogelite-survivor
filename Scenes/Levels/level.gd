@@ -22,6 +22,7 @@ var is_room_finished := false
 @export var door_clear_radius := 96.0  # Zone gardée libre devant la porte
 
 @onready var _nav_region : NavigationRegion2D = get_node_or_null("NavigationRegion2D")
+@onready var _walls : TileMapLayer = $Murs
 
 # Zone jouable du level, en coordonnées locales, déduite du NavigationRegion2D
 func get_play_area() -> Rect2:
@@ -34,6 +35,12 @@ func get_play_area() -> Rect2:
 			rect.position += _nav_region.position
 			return rect
 	return Rect2(0, 0, 1152, 640)
+
+# Zone que la caméra peut montrer (toute la salle, murs compris), en coordonnées globales
+func get_camera_area() -> Rect2:
+	var tile_size := Vector2(_walls.tile_set.tile_size)
+	var area := Rect2(_walls.get_used_rect())
+	return Rect2(_walls.to_global(area.position * tile_size), area.size * tile_size)
 
 func get_center_position() -> Vector2:
 	return get_play_area().get_center()
@@ -165,6 +172,7 @@ func _teleport_player_to_level(target_level: Node2D) -> void:
 	
 	# Positionner le joueur au centre du nouveau level
 	player.position = target_level.get_center_position()
+	player.set_camera_limits(target_level.get_camera_area())
 	
 	print("Player teleported to level ", target_level.level_order)
 	EVENTS.emit_signal("change_level", target_level)

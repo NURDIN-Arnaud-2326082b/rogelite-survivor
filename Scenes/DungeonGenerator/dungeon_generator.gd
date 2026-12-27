@@ -368,6 +368,7 @@ func _spawn_player() -> void:
 	var player = player_scene.instantiate()
 	player.position = _get_level_center(first_level)
 	first_level.add_child(player)
+	player.set_camera_limits(first_level.get_camera_area())
 
 	print("Player spawned in entry level ", entry_cell)
 

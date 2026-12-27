@@ -16,6 +16,15 @@ func _ready() -> void:
 
 @export var max_mana: int = 100
 @onready var current_mana: int = max_mana
+@onready var camera: Camera2D = $Camera2D
+
+# Bloque la caméra aux bords de la salle pour ne pas montrer le vide autour
+# (appelé à chaque changement de level)
+func set_camera_limits(area: Rect2) -> void:
+	camera.limit_left = ceili(area.position.x)
+	camera.limit_top = ceili(area.position.y)
+	camera.limit_right = floori(area.end.x)
+	camera.limit_bottom = floori(area.end.y)
 
 # Applique l'effet d'un item. Retourne false s'il n'a eu aucun effet (il n'est alors pas consommé).
 # Dans ItemData, damage_amount négatif = soin / gain (ex : potion de vie -10 => +10 PV).
