@@ -192,8 +192,12 @@ func _test_enemy(enemy_name: String) -> void:
 func _test_necromancer_minions() -> void:
 	await _new_room()
 	var necromancer := await _add_enemy("Necromancer", Vector2(200, 0))
-	await _wait_frames(600)
-	_check("le nécromancien ne dépasse pas son maximum de squelettes", necromancer._count_minions() == necromancer.max_minions)
+	# Le plus grand nombre atteint, et non le nombre à la fin : un squelette peut mourir entre-temps
+	var most_minions := 0
+	for i in range(600):
+		await _wait_frames(1)
+		most_minions = maxi(most_minions, necromancer._count_minions())
+	_check("le nécromancien ne dépasse pas son maximum de squelettes", most_minions == necromancer.max_minions)
 	_kill(necromancer)
 	await _wait_frames(90)
 	_check("la porte reste fermée tant qu'il reste des squelettes", not level.is_room_finished)
