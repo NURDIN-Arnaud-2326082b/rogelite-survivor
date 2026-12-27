@@ -248,6 +248,10 @@ func die() -> void:
 func _hurt() -> void:
 	if current_state == STATE.BLOCK or current_state == STATE.DEAD:
 		return
+	# Étourdi par une parade : il encaisse les coups sans sortir du stun
+	if current_state == STATE.STUNNED:
+		flash_opacity(0.3, 0.1, 1)
+		return
 	if current_state != STATE.HURT:
 		current_state = STATE.HURT
 		attack_cooldown_timer = attack_cooldown

@@ -118,6 +118,9 @@ func _attack_effect() -> void:
 func _on_sprite_2d_animation_finished() -> void:
 	if current_state == STATE.DEAD:
 		return
+	# Étourdi : c'est stun_timer qui met fin au stun, pas la fin de l'animation "hurt"
+	if current_state == STATE.STUNNED:
+		return
 	if "attack".is_subsequence_of(animated_sprite.get_animation()):
 		current_state = STATE.IDLE
 		has_attacked = false
