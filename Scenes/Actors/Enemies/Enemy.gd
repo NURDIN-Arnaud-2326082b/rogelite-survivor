@@ -231,6 +231,8 @@ func _on_detection_area_body_exited(body: Node2D) -> void:
 		target = null
 
 func _on_animation_finished() -> void:
+	if current_state == STATE.DEAD:  # Tué en pleine attaque : ne pas le "réveiller", il mourrait deux fois
+		return
 	if "attack".is_subsequence_of(animated_sprite.get_animation()):
 		current_state = STATE.IDLE
 
