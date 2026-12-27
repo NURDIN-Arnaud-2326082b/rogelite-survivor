@@ -1,12 +1,13 @@
 extends Node2D
 
-# Tests automatiques du jeu : combat, ennemis, flèches, caméra et génération du donjon.
+# Tests automatiques du jeu : combat, ennemis, boss, flèches, caméra, génération du donjon et histoire.
 #  - dans l'éditeur : ouvrir Tests/tests.tscn puis F6, le résultat s'affiche dans la console
 #  - en ligne de commande (beaucoup plus rapide) :
 #    godot --headless --fixed-fps 60 res://Tests/tests.tscn
 #
 # Pour ajouter un test : écrire une fonction _test_xxx() et l'appeler dans _ready().
-# Ne jamais tuer le joueur dans un test : sa mort verse les pièces dans la vraie sauvegarde.
+# Ne jamais tuer le joueur ni jouer un dialogue de l'histoire dans un test : cela écrit dans la
+# vraie sauvegarde.
 
 const LEVEL_SCENE := preload("res://Scenes/level.tscn")
 const PLAYER_SCENE := preload("res://Scenes/Actors/Character/Character.tscn")
@@ -35,6 +36,10 @@ func _ready() -> void:
 		await _test_environment(GAME.get_environment(index))
 	_test_environment_order()
 	await _test_dungeon()
+	for index in range(GAME.ENVIRONMENTS.size()):
+		await _test_boss(GAME.get_environment(index))
+	await _test_executioner_charge()
+	_test_story()
 
 	print("\n%d tests réussis, %d échoués" % [nb_success, nb_failed])
 	get_tree().quit(1 if nb_failed > 0 else 0)
@@ -283,8 +288,10 @@ func _test_dungeon() -> void:
 	level.queue_free()
 	level = null
 	var saved_level := GAME.dungeon_level
+	var saved_dialogs := GAME.seen_dialogs
 	GAME.dungeon_level = 1
 	GAME.current_environment = 1
+	GAME.seen_dialogs = ["defeated_" + GAME.get_environment(1).environment_name]  # Déjà vu : pas de dialogue
 	var dungeon = load(GAME.GAME_SCENE).instantiate()
 	add_child(dungeon)
 	await _wait_frames(30)
@@ -309,3 +316,104 @@ func _test_dungeon() -> void:
 	_check("toutes les salles se terminent", dungeon.level_instances.all(func(room): return room.is_room_finished))
 	GAME.dungeon_level = saved_level
 	GAME.current_environment = 0
+	GAME.seen_dialogs = saved_dialogs
+	dungeon.queue_free()
+	await _wait_frames(2)
+
+# --- Boss et histoire -------------------------------------------------------------
+
+func _new_boss_fight(environment: EnvironmentData) -> Boss:
+	await _new_room(load(environment.boss_level_scene))
+	player.set_physics_process(false)
+	var boss : Boss = load(environment.boss_scene).instantiate()
+	boss.position = player.position - Vector2(0, 95)
+	level.add_child(boss)
+	await _wait_frames(3)
+	return boss
+
+func _test_boss(environment: EnvironmentData) -> void:
+	var boss := await _new_boss_fight(environment)
+	var boss_name := boss.boss_name
+	var hp := player.get_hp()
+	var start_position := boss.position
+	await _wait_frames(120)
+	_check("%s : attend le début du combat" % boss_name, boss.position == start_position and player.get_hp() == hp)
+
+	# Le joueur se cache dans chaque coin : le boss doit réussir à l'attaquer
+	boss.start_fight(player)
+	boss.special_cooldown = INF
+	boss.special_timer = INF
+	var area : Rect2 = level.get_play_area().grow(-30.0)
+	var success := true
+	for corner in [area.position, area.end, Vector2(area.position.x, area.end.y), Vector2(area.end.x, area.position.y)]:
+		player.position = corner
+		hp = player.get_hp()
+		var frames := 0
+		while player.get_hp() == hp and frames < 1300:
+			await _wait_frames(1)
+			frames += 1
+		success = success and player.get_hp() < hp
+	_check("%s : attaque le joueur, même caché dans un coin" % boss_name, success)
+
+	# Seulement l'attaque spéciale : le joueur ne bouge pas, il finit par être touché
+	player.position = level.get_center_position()
+	boss.position = player.position - Vector2(0, 150)
+	boss.attack_cooldown_timer = INF
+	boss.special_timer = 0.0
+	hp = player.get_hp()
+	var casts := 0
+	for i in range(300):
+		var was_casting := boss.is_casting
+		await _wait_frames(1)
+		if boss.is_casting and not was_casting:
+			casts += 1
+	_check("%s : lance une seule attaque spéciale, qui touche le joueur" % boss_name, casts == 1 and player.get_hp() < hp)
+
+	boss._deal_damage(ceili(boss.max_health / 2.0))
+	_check("%s : s'énerve à la moitié de sa vie" % boss_name, boss.is_enraged)
+	boss.special_timer = 0.0
+	await _wait_frames(120)
+	var nb_deaths := [0]
+	var count_death := func(_boss): nb_deaths[0] += 1
+	EVENTS.boss_defeated.connect(count_death)
+	_kill(boss)
+	await _wait_frames(240)
+	EVENTS.boss_defeated.disconnect(count_death)
+	_check("%s : meurt une seule fois et ouvre la porte" % boss_name,
+			nb_deaths[0] == 1 and not is_instance_valid(boss) and level.is_room_finished)
+
+func _test_executioner_charge() -> void:
+	var boss := await _new_boss_fight(GAME.get_environment(0))
+	boss.start_fight(player)
+	player.position = level.get_center_position() + Vector2(300, 0)
+	boss.position = level.get_center_position() + Vector2(100, 0)
+	await _wait_frames(2)
+	boss._start_special()
+	await _wait_frames(10)
+	player.position = level.get_center_position() - Vector2(300, 0)  # Il s'écarte pendant l'élan
+	var hp := player.get_hp()
+	var frames := 0
+	while boss.current_state != Actor.STATE.STUNNED and frames < 150:
+		await _wait_frames(1)
+		frames += 1
+	_check("la charge du bourreau peut être esquivée et le sonne contre un mur", frames < 150 and player.get_hp() == hp)
+
+# Toutes les répliques ont un nom, un portrait et tiennent dans la boîte de dialogue
+func _test_story() -> void:
+	var font : Font = STORY.THEME.default_font
+	var errors := []
+	for index in range(GAME.ENVIRONMENTS.size()):
+		var environment := GAME.get_environment(index)
+		for lines in [environment.intro_lines, environment.boss_lines, environment.boss_defeated_lines,
+				environment.ending_lines, environment.restart_lines]:
+			if lines.is_empty():
+				errors.append("dialogue vide (%s)" % environment.environment_name)
+			for line in lines:
+				var parts : PackedStringArray = line.split(" : ", true, 1)
+				if parts.size() != 2 or not (parts[0] in STORY.PORTRAITS or parts[0] == "NARRATEUR"):
+					errors.append(line)
+				elif font.get_multiline_string_size(parts[1], HORIZONTAL_ALIGNMENT_LEFT, STORY._text_label.size.x, 16).y > 48.0:
+					errors.append("trop long : " + line)
+	if not errors.is_empty():
+		print(errors)
+	_check("les dialogues de l'histoire sont complets et bien écrits", errors.is_empty())
