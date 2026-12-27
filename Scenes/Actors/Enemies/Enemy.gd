@@ -2,10 +2,9 @@ extends Actor
 class_name Enemy
 
 # Ennemi générique : errance, poursuite du joueur, attaque au corps à corps.
-# Chaque type d'ennemi (Skeleton, Goblin...) est une scène qui réutilise ce script
-# (via une sous-classe) et règle ses statistiques dans l'inspecteur.
-# La scène doit avoir les animations idle/move/attack/hurt/dead + Up/Down/Left/Right,
-# et les nœuds DetectionArea, AttackArea et NavigationAgent2D.
+# Chaque type d'ennemi (Skeleton, Goblin...) est une scène héritée de Enemy.tscn, avec
+# une sous-classe de ce script et ses statistiques réglées dans l'inspecteur.
+# Il lui faut des animations idle/move/attack/hurt/dead + Up/Down/Left/Right.
 
 @export_group("Déplacement")
 @export var speed := 100.0           # Vitesse en errance

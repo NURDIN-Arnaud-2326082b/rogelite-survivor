@@ -1,0 +1,47 @@
+[gd_scene load_steps=8 format=3 uid="uid://dmv0yaaubgqkw"]
+
+[ext_resource type="PackedScene" uid="uid://b88obf5gojlmy" path="res://Scenes/Actors/Actor.tscn" id="1_actor"]
+[ext_resource type="Script" path="res://Scenes/Actors/Enemies/Enemy.gd" id="2_enemy"]
+[ext_resource type="Material" path="res://Scenes/Actors/Enemies/EnemyShader.tres" id="3_shader"]
+[ext_resource type="Shape2D" uid="uid://812t4gtw5i5n" path="res://Scenes/Actors/Character/character_shape.tres" id="4_shape"]
+[ext_resource type="Shape2D" uid="uid://dk5f0jewj2wkb" path="res://Scenes/Actors/Character/character_hitbox.tres" id="5_hitbox"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_detection"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_attack"]
+radius = 24.186773
+
+[node name="Enemy" instance=ExtResource("1_actor")]
+collision_layer = 4
+collision_mask = 15
+script = ExtResource("2_enemy")
+
+[node name="Sprite2D" parent="." index="0"]
+material = ExtResource("3_shader")
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = ExtResource("4_shape")
+
+[node name="AttackHitBox" parent="." index="2"]
+collision_layer = 0
+collision_mask = 14
+
+[node name="CollisionShape2D" parent="AttackHitBox" index="0"]
+shape = ExtResource("5_hitbox")
+
+[node name="DetectionArea" type="Area2D" parent="." index="3"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" index="0"]
+scale = Vector2(20, 20)
+shape = SubResource("CircleShape2D_detection")
+
+[node name="AttackArea" type="Area2D" parent="." index="4"]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" index="0"]
+shape = SubResource("CircleShape2D_attack")
+
+[node name="NavigationAgent2D" type="NavigationAgent2D" parent="." index="5"]

@@ -1,12 +1,11 @@
-[gd_scene load_steps=71 format=3 uid="uid://becnsymvybbrg"]
+[gd_scene load_steps=68 format=3 uid="uid://becnsymvybbrg"]
 
-[ext_resource type="PackedScene" uid="uid://b88obf5gojlmy" path="res://Scenes/Actors/Actor.tscn" id="1_ymjbh"]
+[ext_resource type="PackedScene" uid="uid://dmv0yaaubgqkw" path="res://Scenes/Actors/Enemies/Enemy.tscn" id="1_ymjbh"]
 [ext_resource type="Script" uid="uid://0fvn801ay65d" path="res://Scenes/Actors/Enemies/Skeleton.gd" id="2_624h6"]
 [ext_resource type="Texture2D" uid="uid://jjo5lkpayypa" path="res://Scenes/Sprites/Squelette_SpriteSheet.png" id="2_coxr6"]
-[ext_resource type="Shape2D" uid="uid://812t4gtw5i5n" path="res://Scenes/Actors/Character/character_shape.tres" id="3_j1vji"]
 [ext_resource type="Texture2D" uid="uid://cjsykdny5xmb2" path="res://Scenes/Sprites/Squelette_SpriteSheet_Hurt.png" id="4_0fjfy"]
-[ext_resource type="Shape2D" uid="uid://dk5f0jewj2wkb" path="res://Scenes/Actors/Character/character_hitbox.tres" id="4_624h6"]
 [ext_resource type="Texture2D" uid="uid://cp2iyraes4nxw" path="res://Scenes/Sprites/SqueletteDeath&Block.png" id="4_ao222"]
+[ext_resource type="Material" uid="uid://e6wo2y3ldce0" path="res://Scenes/Actors/ColorFlashShader.tres" id="5_flash"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_gw7pb"]
 atlas = ExtResource("2_coxr6")
@@ -531,44 +530,11 @@ animations = [{
 "speed": 10.0
 }]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_624h6"]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_0fjfy"]
-radius = 24.186773
-
 [node name="Skeleton" instance=ExtResource("1_ymjbh")]
-collision_layer = 4
-collision_mask = 15
 script = ExtResource("2_624h6")
 max_health = 2
 
 [node name="Sprite2D" parent="." index="0"]
+material = ExtResource("5_flash")
 sprite_frames = SubResource("SpriteFrames_gw7pb")
 animation = &"idleDown"
-
-[node name="CollisionShape2D" parent="." index="1"]
-shape = ExtResource("3_j1vji")
-
-[node name="AttackHitBox" parent="." index="2"]
-collision_layer = 0
-collision_mask = 14
-
-[node name="CollisionShape2D" parent="AttackHitBox" index="0"]
-shape = ExtResource("4_624h6")
-
-[node name="DetectionArea" type="Area2D" parent="." index="3"]
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="DetectionArea" index="0"]
-scale = Vector2(20, 20)
-shape = SubResource("CircleShape2D_624h6")
-
-[node name="AttackArea" type="Area2D" parent="." index="4"]
-collision_layer = 0
-collision_mask = 2
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" index="0"]
-shape = SubResource("CircleShape2D_0fjfy")
-
-[node name="NavigationAgent2D" type="NavigationAgent2D" parent="." index="5"]
