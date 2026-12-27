@@ -110,8 +110,13 @@ func _shoot_fan(projectile_scene: PackedScene, count: int, spread: float) -> voi
 		var angle := lerpf(-spread / 2.0, spread / 2.0, i / float(count - 1))
 		_shoot(projectile_scene, Vector2.from_angle(aim + deg_to_rad(angle)))
 
+# Tout autour de lui, dont un projectile droit sur le joueur (il ne suffit pas de rester immobile)
 func _shoot_circle(projectile_scene: PackedScene, count: int) -> void:
-	_shoot_fan(projectile_scene, count, 360.0 - 360.0 / count)
+	if target == null:
+		return
+	var aim := (target.global_position - global_position).angle()
+	for i in range(count):
+		_shoot(projectile_scene, Vector2.from_angle(aim + TAU * i / count))
 
 # --- Dégâts et mort ---------------------------------------------------------------
 
