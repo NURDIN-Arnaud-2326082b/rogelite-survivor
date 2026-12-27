@@ -9,3 +9,8 @@ class_name EnvironmentData
 # Salles tirées au hasard pour construire le donjon. Seulement leur chemin : elles sont chargées
 # quand la partie arrive dans ce biome.
 @export_file("*.tscn") var level_scenes : Array[String] = []
+
+@export_group("Boss")
+# Dernière salle du biome et boss qui l'occupe. Sans boss, la dernière salle est une salle normale.
+@export_file("*.tscn") var boss_level_scene := ""
+@export_file("*.tscn") var boss_scene := ""

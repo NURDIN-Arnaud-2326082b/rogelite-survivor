@@ -41,6 +41,7 @@ var _level_by_cell : Dictionary = {}    # Vector2i -> level
 
 var environment : EnvironmentData  # Environnement de la partie en cours
 var level_scenes : Array = []  # Array[PackedScene], les salles de cet environnement
+var boss : Boss  # Boss de la dernière salle (null si le biome n'en a pas)
 var entry_cell : Vector2
 var exit_cell : Vector2
 
@@ -67,6 +68,8 @@ func _ready() -> void:
 	control.scale = tile_map.scale
 	_apply_dungeon_level()
 	_add_end_screens()
+	add_child(BossBar.new())
+	EVENTS.change_level.connect(_on_EVENTS_change_level)
 	_generate_dungeon()
 
 # Biome où en est la partie et taille du donjon selon le niveau atteint (autoload GAME)
@@ -335,15 +338,21 @@ func _generate_levels() -> void:
 	await _wait_physics()
 
 	# 1) Les pots d'abord...
+	# (la salle du boss est laissée vide : une arène où on peut bouger)
+	var boss_level = get_level_at(exit_cell) if environment.boss_scene != "" else null
 	for i in range(level_instances.size()):
-		_spawn_jars_in_level(level_instances[i], djikstra_map[i].distance)
+		if level_instances[i] != boss_level:
+			_spawn_jars_in_level(level_instances[i], djikstra_map[i].distance)
 
 	# 2) ...on laisse le moteur physique les enregistrer, pour que les ennemis
 	#    n'apparaissent pas dedans
 	await _wait_physics()
 
 	for i in range(level_instances.size()):
-		_spawn_enemies_in_level(level_instances[i], djikstra_map[i].distance)
+		if level_instances[i] == boss_level:
+			_spawn_boss(boss_level, djikstra_map[i].distance)
+		else:
+			_spawn_enemies_in_level(level_instances[i], djikstra_map[i].distance)
 
 	# Récompense de fin : le coffre apparaît quand la dernière salle est vidée
 	var exit_level = get_level_at(exit_cell)
@@ -360,6 +369,8 @@ func _generate_levels() -> void:
 
 # Salle au hasard dans l'environnement, différente des salles voisines déjà placées
 func _pick_level_scene(cell: Vector2) -> PackedScene:
+	if cell == exit_cell and environment.boss_level_scene != "":
+		return load(environment.boss_level_scene)
 	var choices := level_scenes.duplicate()
 	for neighbor_cell in get_neighbor_cells(cell):
 		var neighbor = get_level_at(neighbor_cell)
@@ -420,6 +431,19 @@ func _spawn_enemies_in_level(level_instance: Node2D, distance: int) -> void:
 		spawned += 1
 
 	Utils.debug_log("Spawned ", spawned, " enemies in level at distance ", distance)
+
+# Le boss attend entre le joueur (qui arrive au centre) et la porte
+func _spawn_boss(boss_level: Node2D, distance: int) -> void:
+	boss = load(environment.boss_scene).instantiate()
+	_scale_enemy(boss, distance)
+	boss.position = _get_level_center(boss_level) - Vector2(0, 95)
+	boss_level.add_child(boss)
+
+# Le combat commence quand la salle du boss est affichée
+func _on_EVENTS_change_level(new_level: Node2D) -> void:
+	await TRANSITION.finished
+	if boss and new_level == boss.get_parent():
+		boss.start_fight(get_tree().get_first_node_in_group("Player"))
 
 # Coffre de récompense de la dernière salle. Sa valeur grandit avec la longueur
 # du donjon (environ 32 à 43 pièces pour une sortie à 6-9 salles de l'entrée).

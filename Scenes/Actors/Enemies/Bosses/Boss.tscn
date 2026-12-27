@@ -1,0 +1,19 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" uid="uid://dmv0yaaubgqkw" path="res://Scenes/Actors/Enemies/Enemy.tscn" id="1_enemy"]
+[ext_resource type="Script" path="res://Scenes/Actors/Enemies/Bosses/Boss.gd" id="2_boss"]
+
+[node name="Boss" instance=ExtResource("1_enemy")]
+script = ExtResource("2_boss")
+attack_range = 62.0
+coin_drop_chance = 1.0
+
+[node name="Sprite2D" parent="." index="0"]
+offset = Vector2(0, -19)
+
+[node name="CollisionShape2D" parent="." index="1"]
+scale = Vector2(1.7, 1.7)
+
+[node name="CollisionShape2D" parent="AttackHitBox" index="0"]
+position = Vector2(0, 36)
+scale = Vector2(2.1, 2.5)

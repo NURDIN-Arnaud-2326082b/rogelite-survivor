@@ -6,3 +6,5 @@
 script = ExtResource("1_data")
 environment_name = "Donjon"
 level_scenes = Array[String](["res://Scenes/level.tscn", "res://Scenes/Levels/Dungeon/dungeon_columns.tscn", "res://Scenes/Levels/Dungeon/dungeon_cellar.tscn", "res://Scenes/Levels/Dungeon/dungeon_ruins.tscn"])
+boss_level_scene = "res://Scenes/Levels/Dungeon/dungeon_boss.tscn"
+boss_scene = "res://Scenes/Actors/Enemies/Bosses/Executioner.tscn"

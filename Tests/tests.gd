@@ -283,7 +283,9 @@ func _test_dungeon() -> void:
 	await _wait_frames(30)
 	var rooms := GAME.get_environment(1).level_scenes.map(func(path): return load(path).resource_path)
 	_check("le donjon est construit avec les salles du biome en cours", dungeon.level_instances.all(
-			func(room): return room.scene_file_path in rooms))
+			func(room): return room.scene_file_path in rooms or room.is_exit_level()))
+	_check("la dernière salle est celle du boss", dungeon.boss != null and dungeon.boss.get_parent() == dungeon.get_level_at(dungeon.exit_cell)
+			and dungeon.boss.get_parent().scene_file_path == GAME.get_environment(1).boss_level_scene)
 	_check("la sortie est assez loin de l'entrée", dungeon.get_distance_to_entry(dungeon.exit_cell) >= GAME.get_min_path_length())
 
 	var simple_enemies : Array = dungeon.enemy_scenes.slice(0, GAME.get_enemy_type_count(0)).map(func(scene): return scene.resource_path)

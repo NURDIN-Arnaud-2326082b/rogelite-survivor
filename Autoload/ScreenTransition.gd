@@ -17,6 +17,8 @@ var _label : Label
 var _tween : Tween
 var is_transitioning := false
 
+signal finished  # L'image est entièrement revenue
+
 func _ready() -> void:
 	layer = 100  # Au-dessus de toutes les UIs des levels
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -64,6 +66,7 @@ func fade_in() -> void:
 	_tween.parallel().tween_callback(func(): get_tree().paused = false)
 	await _tween.finished
 	is_transitioning = false
+	finished.emit()
 
 func _on_EVENTS_change_level(new_level: Node2D) -> void:
 	_label.text = _get_level_title(new_level)
@@ -73,7 +76,7 @@ func _get_level_title(level: Node2D) -> String:
 	if not "level_order" in level:
 		return ""
 	if level.has_method("is_exit_level") and level.is_exit_level():
-		return "Sortie"
+		return "Salle du boss" if GAME.get_environment(GAME.current_environment).boss_scene != "" else "Sortie"
 	if "distance_from_entry" in level and level.distance_from_entry == 0:
 		# Première salle : on annonce le biome
 		return "%s\nSalle 1" % GAME.get_environment(GAME.current_environment).environment_name
