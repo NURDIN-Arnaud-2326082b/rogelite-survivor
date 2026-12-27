@@ -16,6 +16,7 @@ class_name Enemy
 @export var attack_range := 33.0     # Distance à partir de laquelle il attaque
 @export var attack_cooldown := 1.0   # Temps entre deux attaques
 @export var coin_drop_chance := 0.4  # Chance de lâcher une pièce à la mort
+@export var flee_range := 0.0        # Il s'éloigne si le joueur est plus près, le temps de recharger son attaque (0 = jamais)
 @export_group("")
 
 const PATH_UPDATE_INTERVAL = 0.5
@@ -26,7 +27,8 @@ var speed_multiplier := 1.0  # Fixé par le DungeonGenerator (difficulté progre
 enum AI_STATE {
 	WANDER,
 	CHASE,
-	ATTACK
+	ATTACK,
+	FLEE
 }
 
 var current_ai_state: AI_STATE = AI_STATE.WANDER
@@ -88,12 +90,10 @@ func _physics_process(delta: float) -> void:
 	if attack_cooldown_timer > 0:
 		attack_cooldown_timer -= delta
 	
-	if target and global_position.distance_to(target.global_position) <= attack_range:
-		current_ai_state = AI_STATE.ATTACK
-	elif target:
-		current_ai_state = AI_STATE.CHASE
-	else:
-		current_ai_state = AI_STATE.WANDER
+	current_ai_state = _choose_ai_state()
+	# Attaque interrompue (joueur sorti de portée) : on ne reste pas bloqué en STATE.ATTACK
+	if current_state == STATE.ATTACK and current_ai_state != AI_STATE.ATTACK:
+		current_state = STATE.IDLE
 	
 	match current_ai_state:
 		AI_STATE.WANDER:
@@ -102,6 +102,8 @@ func _physics_process(delta: float) -> void:
 			_ai_chase()
 		AI_STATE.ATTACK:
 			_ai_attack()
+		AI_STATE.FLEE:
+			_ai_flee()
 	
 	if moving_direction != Vector2.ZERO:
 		facing_direction = moving_direction.normalized()
@@ -120,7 +122,7 @@ func _physics_process(delta: float) -> void:
 					_set_animation("move" + dir_name)
 				else:
 					_set_animation("idle" + dir_name)
-			AI_STATE.CHASE:
+			AI_STATE.CHASE, AI_STATE.FLEE:
 				_set_animation("move" + dir_name)
 			AI_STATE.ATTACK:
 				var attack_anim_name = "attack" + dir_name
@@ -131,8 +133,22 @@ func _physics_process(delta: float) -> void:
 				
 				if attack_cooldown_timer <= 0 and (not animated_sprite.is_playing() or animated_sprite.get_animation() != attack_anim_name):
 					current_state = STATE.ATTACK
+					has_attacked = false
 					_set_animation(attack_anim_name)
 					attack_cooldown_timer = attack_cooldown
+				elif current_state == STATE.IDLE:
+					# En attendant de pouvoir attaquer, il reste tourné vers le joueur
+					_set_animation("idle" + dir_name)
+
+func _choose_ai_state() -> AI_STATE:
+	if not target:
+		return AI_STATE.WANDER
+	var distance = global_position.distance_to(target.global_position)
+	if distance < flee_range and attack_cooldown_timer > 0 and current_state != STATE.ATTACK:
+		return AI_STATE.FLEE
+	if distance <= attack_range:
+		return AI_STATE.ATTACK
+	return AI_STATE.CHASE
 
 func _ai_wander(delta: float) -> void:
 	if is_wandering:
@@ -201,6 +217,12 @@ func _ai_attack() -> void:
 	moving_direction = Vector2.ZERO
 	velocity = Vector2.ZERO
 
+func _ai_flee() -> void:
+	var direction = (global_position - target.global_position).normalized()
+	moving_direction = direction
+	velocity = direction * chase_speed * speed_multiplier
+	move_and_slide()
+
 func _on_detection_area_body_entered(body: Node2D) -> void:
 	if body is Character:
 		target = body
@@ -233,3 +255,15 @@ func _hurt() -> void:
 		var dir_name = _find_dir_name(facing_direction)
 		if dir_name != "":
 			_set_animation("hurt" + dir_name)
+
+# Mort des ennemis sans animation "dead" : il bascule sur le côté et s'efface.
+# À appeler depuis _on_death_finished.
+func _fall_and_fade(fall_time := 0.3) -> void:
+	var fall_direction := -1.0 if facing_direction == Vector2.LEFT else 1.0
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(animated_sprite, "rotation_degrees", 90.0 * fall_direction, fall_time) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tween.tween_property(animated_sprite, "modulate:a", 0.0, 0.5).set_delay(fall_time)
+	await tween.finished
+	queue_free()

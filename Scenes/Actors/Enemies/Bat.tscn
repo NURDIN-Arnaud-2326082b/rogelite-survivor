@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" uid="uid://becnsymvybbrg" path="res://Scenes/Actors/Enemies/Skeleton.tscn" id="1_skeleton"]
+[ext_resource type="Script" path="res://Scenes/Actors/Enemies/Bat.gd" id="2_bat"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Actors/Enemies/bat_sprite_frames.tres" id="3_frames"]
+
+[node name="Bat" instance=ExtResource("1_skeleton")]
+script = ExtResource("2_bat")
+max_health = 1
+speed = 110.0
+chase_speed = 170.0
+wander_time = 2.5
+idle_time = 0.4
+attack_cooldown = 1.2
+coin_drop_chance = 0.3
+flee_range = 300.0
+
+[node name="Sprite2D" parent="." index="0"]
+sprite_frames = ExtResource("3_frames")
+scale = Vector2(0.8, 0.8)
+
+[node name="CollisionShape2D" parent="DetectionArea" index="0"]
+scale = Vector2(32, 32)
