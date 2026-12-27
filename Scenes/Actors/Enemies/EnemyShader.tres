@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" uid="uid://cl5yafde65wcj" path="res://Scenes/Actors/Actor.gdshader" id="1_shader"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/flash_color = Color(1, 1, 1, 1)
+shader_parameter/opacity = 0.0
+shader_parameter/shading = 1.0
+shader_parameter/desaturation = 0.22
+shader_parameter/light_strength = 0.38
+shader_parameter/shadow_strength = 0.6
+shader_parameter/light_color = Color(0.851, 0.831, 0.769, 1)
+shader_parameter/shadow_color = Color(0.6, 0.56, 0.78, 1)
+shader_parameter/dark_color = Color(0.322, 0, 0.176, 1)
+shader_parameter/outline_color = Color(0.325, 0.212, 0.337, 1)

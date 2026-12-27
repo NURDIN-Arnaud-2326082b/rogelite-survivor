@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" uid="uid://becnsymvybbrg" path="res://Scenes/Actors/Enemies/Skeleton.tscn" id="1_skeleton"]
 [ext_resource type="Script" path="res://Scenes/Actors/Enemies/Necromancer.gd" id="2_necromancer"]
 [ext_resource type="SpriteFrames" path="res://Scenes/Actors/Enemies/necromancer_sprite_frames.tres" id="3_frames"]
+[ext_resource type="Material" path="res://Scenes/Actors/Enemies/EnemyShader.tres" id="4_shader"]
 
 [node name="Necromancer" instance=ExtResource("1_skeleton")]
 script = ExtResource("2_necromancer")
@@ -15,6 +16,7 @@ coin_drop_chance = 1.0
 flee_range = 170.0
 
 [node name="Sprite2D" parent="." index="0"]
+material = ExtResource("4_shader")
 sprite_frames = ExtResource("3_frames")
 
 [node name="CollisionShape2D" parent="DetectionArea" index="0"]
