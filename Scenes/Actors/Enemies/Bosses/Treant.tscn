@@ -1,0 +1,19 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Enemies/Bosses/Boss.tscn" id="1_boss"]
+[ext_resource type="Script" path="res://Scenes/Actors/Enemies/Bosses/Treant.gd" id="2_treant"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Actors/Enemies/Bosses/treant_sprite_frames.tres" id="3_frames"]
+
+[node name="Treant" instance=ExtResource("1_boss")]
+script = ExtResource("2_treant")
+boss_name = "Jean-Tronc, l'arbre qui cache la forêt"
+enraged_text = "J'ai la sève qui bout !"
+max_health = 26
+attack_damage = 1
+chase_speed = 65.0
+attack_cooldown = 1.8
+special_cooldown = 4.0
+
+[node name="Sprite2D" parent="." index="0"]
+sprite_frames = ExtResource("3_frames")
+animation = &"idleDown"
