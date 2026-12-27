@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" uid="uid://becnsymvybbrg" path="res://Scenes/Actors/Enemies/Skeleton.tscn" id="1_skeleton"]
+[ext_resource type="Script" path="res://Scenes/Actors/Enemies/Ogre.gd" id="2_ogre"]
+[ext_resource type="SpriteFrames" path="res://Scenes/Actors/Enemies/ogre_sprite_frames.tres" id="3_frames"]
+
+[node name="Ogre" instance=ExtResource("1_skeleton")]
+script = ExtResource("2_ogre")
+max_health = 5
+attack_damage = 2
+speed = 50.0
+chase_speed = 75.0
+idle_time = 2.5
+attack_range = 42.0
+attack_cooldown = 1.8
+coin_drop_chance = 1.0
+
+[node name="Sprite2D" parent="." index="0"]
+sprite_frames = ExtResource("3_frames")
+
+[node name="CollisionShape2D" parent="." index="1"]
+scale = Vector2(1.2, 1.2)
+
+[node name="CollisionShape2D" parent="AttackHitBox" index="0"]
+position = Vector2(0, 28)
+scale = Vector2(1.4, 1.6)
