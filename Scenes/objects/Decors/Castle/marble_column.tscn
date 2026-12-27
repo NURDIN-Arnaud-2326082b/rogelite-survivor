@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3 uid="uid://c57p3xtsfnihd"]
+
+[ext_resource type="PackedScene" path="res://Scenes/objects/Decors/decor.tscn" id="1_decor"]
+[ext_resource type="Texture2D" path="res://Scenes/Sprites/Decors_Castle.png" id="2_sprite"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0"]
+atlas = ExtResource("2_sprite")
+region = Rect2(0, 0, 40, 78)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_idle"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
+size = Vector2(30, 18)
+
+[node name="MarbleColumn" instance=ExtResource("1_decor")]
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+sprite_frames = SubResource("SpriteFrames_idle")
+animation = &"idle"
+offset = Vector2(0, -27)
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("RectangleShape2D_base")
